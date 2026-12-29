@@ -1,6 +1,6 @@
 {
-  "name": "Years ?? et Trailer",
-  "short_name": "Years + Trailer",
+  "name": "Flashback",
+  "short_name": "Flashback",
   "description": "Deux jeux de soirée : devine l'année d'une chanson ou d'une bande-annonce.",
   "lang": "fr",
   "start_url": "./",

@@ -1,4 +1,4 @@
-// Sert le choix du jeu, Years ?? et Trailer, et relie l'écran aux téléphones. Aucune dépendance.
+// Flashback : sert le choix du jeu, Years ?? et Trailer, et relie l'écran aux téléphones. Aucune dépendance.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const PORT = process.env.PORT || 3000, MAX_ROOMS = 500, MAX_PLAYERS = 12, IDLE = 6 * 3600e3;
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -35,7 +35,7 @@ const read = req => new Promise((ok, ko) => { let s = ''; req.on('data', c => { 
 const api = async (req, res, url, game, act) => {
   const json = (c, d) => { res.writeHead(c, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(d)); };
   const q = url.searchParams;
-  if (act === 'ping') return json(200, { ok: 'years-trailer' });
+  if (act === 'ping') return json(200, { ok: 'flashback' });
   if (act === 'where') { const r = rooms.get((q.get('code') || '').toUpperCase()); return json(200, { game: r?.game || null }); }
   if (!game) return json(404, {});
 
@@ -87,4 +87,4 @@ http.createServer((req, res) => {
   if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, h); return res.end(); }
   const gz = f.gz && /gzip/.test(req.headers['accept-encoding'] || ''); if (gz) { h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }
   res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.raw);
-}).listen(PORT, () => console.log('Years ?? et Trailer sur le port ' + PORT));
+}).listen(PORT, () => console.log('Flashback sur le port ' + PORT));

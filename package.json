@@ -1,5 +1,5 @@
 {
-  "name": "years-trailer",
+  "name": "flashback",
   "version": "3.0.0",
   "private": true,
   "scripts": { "start": "node server.js" },
