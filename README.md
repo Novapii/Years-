@@ -15,11 +15,14 @@ Site statique, rien à compiler.
 
 ## Fichiers
 
-- `index.html` : tout le jeu (styles, chansons, code)
+- `index.html` : le jeu (styles et code)
+- `chansons.js` : la liste des chansons, plus de 3 200 titres
 - `manifest.webmanifest`, `icon-*.png` : installation sur l'écran d'accueil
 
 ## Ajouter une chanson
 
-Dans `index.html`, une ligne par chanson dans la liste `F` (francophones) ou `I` (internationales) :
+Dans `chansons.js`, une ligne par chanson dans la liste `F` (francophones) ou `I` (internationales) :
 
-    titre|artiste|année|identifiant YouTube|identifiant Spotify
+    titre|artiste|année|identifiant YouTube|identifiant Spotify|1 si grand tube
+
+Seuls le titre, l'artiste et l'année sont obligatoires. L'année est celle de la première sortie, en single ou en album.
