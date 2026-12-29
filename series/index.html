@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Pilote, devine l'année de la série</title>
+<meta name="description" content="Jeu de soirée sur téléphone : une bande-annonce se lance sans son titre, et il faut deviner l'année de la première saison d'une série. De 2 à 8 joueurs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#12163a">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Flashback">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<section id="stage" class="shut" aria-label="Écran">
+  <div id="film"><div id="yt"></div></div>
+  <div id="card"></div>
+  <div id="shield"></div>
+  <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+  <div class="pelmet" aria-hidden="true"></div>
+  <button type="button" id="go" data-a="play" hidden></button>
+  <p id="tap" role="status" hidden></p>
+  <i id="bar" aria-hidden="true"></i>
+</section>
+<main id="app"></main>
+<section id="mine" hidden></section>
+<script src="series.js"></script>
+<script src="../qr.js"></script>
+<script src="commun.js"></script>
+<script src="../titres.js"></script>
+<script src="jeu.js"></script>
+</body></html>

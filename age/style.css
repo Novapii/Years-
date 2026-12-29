@@ -1,0 +1,91 @@
+@font-face{font-family:"Bowlby One";src:url(../bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(../trailer/instrument-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#a8e6d3,#10302f);--ink:light-dark(#14323a,#e4fff6);--card:light-dark(#f7fffb,#1f4a49);--red:light-dark(#c21f55,#ff7d9d);--soft:light-dark(#84d3bb,#173f3e);--btn:light-dark(#14323a,#ffd166);--btnink:light-dark(#fff,#14323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:16px 16px 32px}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:26px;overflow-wrap:anywhere}h3{font-size:16px;font-weight:800;margin:22px 0 8px}p{margin:8px 0}
+button,.go{font:800 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:14px;min-height:48px;padding:10px 16px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:var(--btn);color:var(--btnink);width:100%;min-height:56px;font-size:18px}
+.plain{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:600 16px/1.4 Figtree,system-ui,sans-serif;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:14px;background:var(--card);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}
+[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;height:250px;margin:-16px -16px 6px;overflow:hidden;background:var(--red)}
+.hero svg{position:absolute;right:-70px;top:-26px;width:310px}
+.hero div{position:absolute;left:16px;bottom:16px;width:190px;color:#fff}.hero h1{color:#fff}.hero p{margin:6px 0 0;font-weight:600;line-height:1.25}
+.pl{display:flex;gap:8px;margin-bottom:8px}.pl button{flex:none;width:48px;padding:0;font-size:22px}
+details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10px}summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}details li{margin:6px 0}details ul{padding-left:20px;margin:4px 0 12px}
+.score{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.score span{flex:1 0 auto;background:var(--soft);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3}.score b{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score .on{background:var(--red);color:light-dark(#fff,#1f0f2b)}
+.deck{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center;margin:16px 0 12px}.deck svg{width:118px;display:block}.deck p{margin:6px 0 0;line-height:1.35}
+.spin{animation:s 2.4s linear infinite;transform-origin:50% 50%;transform-box:fill-box}@keyframes s{to{transform:rotate(1turn)}}
+.yt{background:#d90b0b;color:#fff}.sp{background:#1ed760;color:#08210f}
+.go{min-height:56px;flex:1 1 130px!important}
+.tl{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.c{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:12px;border-radius:14px;padding:10px 14px;background:var(--d);color:#1f0f2b;line-height:1.25}
+.c .big{font-size:25px}.c b{display:block;overflow-wrap:anywhere}
+.year{font-size:64px;text-align:center;flex:1}.yr{display:flex;align-items:center;gap:8px;margin:4px 0}.yr button{flex:none;width:56px;height:56px;font-size:28px;padding:0}
+.fr{position:relative;height:104px;margin:0 0 6px}.ax{position:absolute;left:14px;right:14px;top:0;bottom:0}
+.ax i{position:absolute;top:44px;height:26px}.ax small{position:absolute;top:76px;font-size:13px;font-weight:600;transform:translateX(-50%)}
+.pin{position:absolute;top:49px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#1b0d26;border:4px solid #fff}
+.pin.st{background:#e2301a}.py{position:absolute;top:14px;transform:translateX(-50%);font-size:15px;font-weight:800}
+.zone{position:absolute;top:38px;height:38px;border:3px solid var(--ink);border-radius:8px}
+.cur{position:absolute;top:0;height:72px;width:4px;margin-left:-2px;background:var(--ink)}.cur em{position:absolute;top:0;left:50%;transform:translateX(var(--tx,-50%));background:var(--ink);color:var(--bg);font:800 13px/1.2 Figtree,system-ui,sans-serif;padding:5px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.cur em:empty{display:none}.cur.k{top:38px;height:58px}.cur.k em{top:36px;z-index:1}.cur.r{background:var(--red)}.cur.r em{background:var(--red);color:light-dark(#fff,#1f0f2b)}
+.fr input{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:35px;width:100%;height:44px;min-height:0;padding:0;margin:0;background:none;touch-action:pan-y;cursor:pointer}
+.fr input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:44px;border-radius:9px;background:var(--red);border:4px solid #fff;box-shadow:0 2px 0 #0006}.fr input::-moz-range-thumb{width:20px;height:36px;border-radius:9px;background:var(--red);border:4px solid #fff}
+.act{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:10px;display:grid;gap:8px}
+.rev{background:var(--d);color:#1f0f2b;border-radius:22px;padding:24px 18px;text-align:center;margin:14px 0}.rev .big{font-size:76px}.rev h2{margin-top:8px}.rev p{margin:4px 0 0;font-size:18px;font-weight:600}
+.msg{font-size:19px;font-weight:800;text-align:center;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 4px}.top b{font:400 19px "Bowlby One",Impact,sans-serif}
+.small{font-size:14px}
+.main.red{background:var(--red);color:light-dark(#fff,#1f0f2b)}
+[hidden]{display:none!important}
+
+/* chacun son téléphone : l'écran de la partie */
+.tel main{max-width:min(100vw,960px)}
+.tel .deck{grid-template-columns:clamp(110px,24vw,230px) minmax(0,1fr);gap:clamp(14px,3vw,32px)}.tel .deck svg{width:100%}.tel .deck h2{font-size:clamp(25px,4.6vw,46px)}.tel .deck p{font-size:clamp(16px,2vw,21px)}
+.bang{background:var(--red);color:light-dark(#fff,#1f0f2b);border-radius:18px;padding:14px 18px;display:inline-block}
+.join{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:12px 0 20px}.join>div:last-child{flex:1 1 220px}.qr{flex:none;width:min(56vw,250px);background:#fff;border-radius:18px;padding:6px;line-height:0}.qr svg{width:100%;height:auto}.join p{overflow-wrap:anywhere}
+.code{font-size:clamp(52px,14vw,104px);letter-spacing:.06em;color:var(--red)}
+.crew{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.crew li{position:relative;background:var(--soft);border-radius:14px;padding:10px 14px;display:grid;line-height:1.3}.crew b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}.crew small{font-size:14px}
+.crew .ok{background:var(--card)}.crew .bz{background:var(--red);color:light-dark(#fff,#1f0f2b)}.crew .win{background:#a5dc5c;color:#1f0f2b}.crew .gone{opacity:.55}
+.crew .x{position:absolute;right:0;top:0;min-height:44px;width:44px;padding:0;background:none;font-size:20px}
+.code2{display:grid;place-content:center}
+#mine{max-width:560px;margin:auto}#mine iframe{display:block;width:100%;height:640px;border:0}
+
+/* manette */
+.pad{max-width:480px;min-height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.embed .pad{min-height:0}
+.pad header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.pad header b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad .year{font-size:52px}.pad .yr{margin:0}.pad .fr{margin:0}.pad .rev{padding:16px}.pad .rev .big{font-size:60px}
+.pad .foot{margin-top:auto;padding-top:10px;display:grid;gap:8px}
+#hint{font-weight:800;text-align:center;min-height:24px}
+/* le buzzer est un petit vinyle */
+#buzz{width:min(48vw,200px,30dvh);aspect-ratio:1;border-radius:50%;margin:14px auto 18px;font:400 clamp(20px,6.4vw,28px)/1 "Bowlby One",Impact,sans-serif;color:#fff;background:radial-gradient(circle,#e2301a 0 57%,#1b0d26 58% 64%,#4a3159 65%,#1b0d26 66% 74%,#4a3159 75%,#1b0d26 76%);box-shadow:0 9px 0 light-dark(#5fae97,#0e0515);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0;transition:transform .06s,box-shadow .06s}
+#buzz:active:not(:disabled){transform:translateY(7px);box-shadow:0 2px 0 light-dark(#5fae97,#0e0515)}
+#buzz:disabled{opacity:1;background:var(--soft);color:var(--ink);box-shadow:none;font:800 17px/1.2 Figtree,system-ui,sans-serif;padding:20px}
+.quiz{display:grid;gap:10px;margin-top:12px}.quiz button{min-height:70px;font-size:18px;display:block;line-height:1.25}.quiz small{display:block;font-size:15px;font-weight:600}
+.clock{height:8px;border-radius:4px;background:var(--red);transform-origin:0 0;animation:clock 12s linear both}@keyframes clock{to{transform:scaleX(0)}}
+.res{border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:20px;background:var(--soft)}.res.win{background:#a5dc5c;color:#1f0f2b}
+@media (prefers-reduced-motion:reduce){.clock{animation:clock 12s steps(12) both!important}}
+
+.other{float:right;color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;margin:-4px 0 0 12px;text-underline-offset:3px}
+.other+h3{line-height:34px}
+#t p{margin:0;font-weight:700}#t input{min-height:60px;font-size:20px}#t .main{background:var(--btn);color:var(--btnink);min-height:56px}
+.stopped{margin:auto 0;text-align:center}.stopped h2{font-size:28px}
+.said{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:8px}.said button{flex:none}
+.hero h1{font-size:40px}.hero svg{right:-34px;top:14px;width:200px}
+.flames path{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}.flames path:nth-child(even){animation-delay:-.8s}@keyframes fl{to{transform:scale(.82,1.12)}}
+.sheet{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;display:grid;gap:12px}.sheet h2{font-size:22px}.sheet p{margin:0}
+.clues{margin:0;padding-left:1.35em;font-size:20px;font-weight:600;line-height:1.35}.clues li{margin:6px 0}.clues li::marker{color:var(--red);font-weight:800}
+.nom{font:400 28px/1.1 "Bowlby One",Impact,sans-serif;color:var(--red);overflow-wrap:anywhere}
+.clues.mini{font-size:16px;margin-top:10px}.clues.mini li{margin:2px 0}.nom.mini{font-size:20px;margin:6px 0 0}
+.tel .clues{font-size:clamp(20px,3.4vw,34px)}.tel .sheet h2{font-size:clamp(22px,3.4vw,36px)}

@@ -1,11 +1,11 @@
-// Flashback : sert le choix du jeu, Years ?? et Trailer, et relie l'écran aux téléphones. Aucune dépendance.
+// Flashback : sert le choix du jeu et les quatre jeux, et relie l'écran aux téléphones. Aucune dépendance.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const PORT = process.env.PORT || 3000, MAX_ROOMS = 500, MAX_PLAYERS = 12, IDLE = 6 * 3600e3;
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 // ---- fichiers du jeu, chargés une fois
 const files = new Map();
-const GAMES = ['years', 'trailer'];
+const GAMES = ['years', 'trailer', 'series', 'age'];
 for (const f of ['', ...GAMES].flatMap(d => fs.readdirSync(path.join(__dirname, d)).map(n => d ? d + '/' + n : n))) {
   const type = TYPE[path.extname(f)]; if (!type || f === 'server.js') continue;
   const raw = fs.readFileSync(path.join(__dirname, f)), text = /text|json/.test(type);
@@ -78,7 +78,7 @@ setInterval(() => { for (const [c, r] of rooms) if (!r.host && Date.now() - r.t 
 
 http.createServer((req, res) => {
   let url; try { url = new URL(req.url, 'http://x'); } catch (e) { res.writeHead(400); return res.end(); }
-  const m = url.pathname.match(/^\/(?:(years|trailer)\/)?api\/(\w+)$/); if (m) return api(req, res, url, m[1] || '', m[2]).catch(() => { if (!res.headersSent) { res.writeHead(400); } res.end(); });
+  const m = url.pathname.match(/^\/(?:(years|trailer|series|age)\/)?api\/(\w+)$/); if (m) return api(req, res, url, m[1] || '', m[2]).catch(() => { if (!res.headersSent) { res.writeHead(400); } res.end(); });
   const move = to => { res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }); res.end(); };
   if (GAMES.includes(url.pathname.slice(1))) return move(url.pathname + '/' + url.search);
   if (url.pathname === '/manette') { const c = url.searchParams.get('code') || '', r = rooms.get(c); return move(r ? `/${r.game}/manette?code=${c}` : '/'); } // anciens liens
