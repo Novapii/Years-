@@ -1,4 +1,6 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffcf1a,#23102f);--ink:light-dark(#1f0f2b,#fff3cf);--card:light-dark(#fffaf0,#38204a);--red:light-dark(#e2301a,#ff5a40);--soft:light-dark(#f2bb00,#2f183f);--btn:light-dark(#1f0f2b,#ffcf1a);--btnink:light-dark(#fff,#1f0f2b)}
+@font-face{font-family:"Bowlby One";src:url(../bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(../figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffcf1a,#23102f);--ink:light-dark(#1f0f2b,#fff3cf);--card:light-dark(#fffaf0,#38204a);--red:light-dark(#d42a15,#ff5a40);--soft:light-dark(#f2bb00,#2f183f);--btn:light-dark(#1f0f2b,#ffcf1a);--btnink:light-dark(#fff,#1f0f2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -14,9 +16,9 @@ input,textarea{font:600 16px/1.4 Figtree,system-ui,sans-serif;width:100%;min-hei
 .row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}
 [aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.hero{position:relative;height:250px;margin:-16px -16px 6px;overflow:hidden;background:var(--red)}
+.hero{position:relative;height:250px;margin:-16px -16px 6px;overflow:hidden;background:#d42a15}
 .hero svg{position:absolute;right:-70px;top:-26px;width:310px}
-.hero div{position:absolute;left:16px;bottom:16px;width:190px;color:#fff}.hero h1{color:#fff}.hero p{margin:6px 0 0;font-weight:600;line-height:1.25}
+.hero div{position:absolute;left:16px;bottom:16px;width:190px;color:#fff}.hero h1{color:#fff;font-size:36px;white-space:nowrap}.hero p{margin:6px 0 0;font-weight:600;line-height:1.25}
 .pl{display:flex;gap:8px;margin-bottom:8px}.pl button{flex:none;width:48px;padding:0;font-size:22px}
 details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10px}summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}details li{margin:6px 0}details ul{padding-left:20px;margin:4px 0 12px}
 .score{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -80,3 +82,6 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 #t p{margin:0;font-weight:700}#t input{min-height:60px;font-size:20px}#t .main{background:var(--btn);color:var(--btnink);min-height:56px}
 .stopped{margin:auto 0;text-align:center}.stopped h2{font-size:28px}
 .said{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:8px}.said button{flex:none}
+
+:root{--u-carte:var(--card);--u-texte:var(--ink);--u-creux:var(--soft);--u-fort:var(--red);--u-fort-t:light-dark(#fff,#1f0f2b);--u-gagne:var(--btn);--u-gagne-t:var(--btnink);--u-r:14px;--u-titre:"Bowlby One",Impact,sans-serif}
+.embed .pad{padding-bottom:16px}.embed #buzz{width:150px}

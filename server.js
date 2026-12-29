@@ -56,7 +56,9 @@ const api = async (req, res, url, game, act) => {
     if (!r) { send(res, { gone: 1 }); return res.end(); }
     if (r.game !== game) { send(res, { go: `/${r.game}/manette?code=${q.get('code')}` }); return res.end(); }
     let p = r.players.get(id);
-    if (!p) { if (r.players.size >= MAX_PLAYERS) { send(res, { full: 1 }); return res.end(); } r.players.set(id, p = {}); }
+    if (!p) { // partie pleine : une place abandonnée est rendue
+      if (r.players.size >= MAX_PLAYERS) { const [old] = [...r.players].find(([, q]) => !q.res) || []; if (old) { r.players.delete(old); toHost(r, { t: 'bye', id: old }); } }
+      if (r.players.size >= MAX_PLAYERS) { send(res, { full: 1 }); return res.end(); } r.players.set(id, p = {}); }
     if (p.res) p.res.end(); p.res = res; p.n = n;
     toHost(r, { t: 'join', id, n }); toPlayer(r, id);
     res.on('close', () => { if (p.res === res) { p.res = null; toHost(r, { t: 'off', id }); } }); return;
@@ -67,14 +69,16 @@ const api = async (req, res, url, game, act) => {
   const r = rooms.get(d.code); if (!r) return json(404, {});
   if (act === 'push') {
     if (d.key !== r.key) return json(403, {});
-    r.all = d.all; r.me = d.me || {}; r.t = Date.now(); for (const id of r.players.keys()) toPlayer(r, id); return json(200, {});
+    r.all = d.all; r.me = d.me || {}; r.t = Date.now(); for (const id of r.players.keys()) toPlayer(r, id);
+    if (r.all?.phase === 'closed') { for (const p of r.players.values()) p.res?.end(); r.host?.end(); rooms.delete(d.code); }
+    return json(200, {});
   }
   if (act === 'kick') { if (d.key !== r.key) return json(403, {}); const p = r.players.get(d.id); r.players.delete(d.id); if (p?.res) { send(p.res, { kick: 1 }); p.res.end(); } return json(200, {}); }
-  if (act === 'send') { if (!r.players.has(d.id)) return json(403, {}); toHost(r, { t: cut(d.t, 12), id: d.id, v: typeof d.v === 'number' ? d.v : cut(d.v, 200), r: +d.r || 0 }); return json(200, {}); }
+  if (act === 'send') { if (!r.players.has(d.id)) return json(403, {}); toHost(r, { t: cut(d.t, 12), id: d.id, v: typeof d.v === 'number' ? d.v : cut(d.v, 200), r: +d.r || 0 }); if (d.t === 'bye') { r.players.get(d.id)?.res?.end(); r.players.delete(d.id); } return json(200, {}); }
   json(404, {});
 };
 
-setInterval(() => { for (const [c, r] of rooms) if (!r.host && Date.now() - r.t > IDLE) { for (const p of r.players.values()) p.res?.end(); rooms.delete(c); } }, 600e3).unref();
+setInterval(() => { for (const [c, r] of rooms) if (!r.host && Date.now() - r.t > (r.players.size ? IDLE : 900e3)) { for (const p of r.players.values()) p.res?.end(); rooms.delete(c); } }, 600e3).unref();
 
 http.createServer((req, res) => {
   let url; try { url = new URL(req.url, 'http://x'); } catch (e) { res.writeHead(400); return res.end(); }

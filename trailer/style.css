@@ -109,3 +109,9 @@ details{background:var(--creux);border-radius:10px;padding:2px 14px;margin-top:1
 
 .other{float:right;color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;margin:-4px 0 0 12px;text-underline-offset:3px}
 .other+h3{line-height:34px}
+
+:root{--u-carte:var(--fauteuil);--u-texte:var(--ecran);--u-creux:var(--creux);--u-fort:var(--velours);--u-fort-t:#fff;--u-gagne:var(--laiton);--u-gagne-t:var(--nuit);--u-r:10px;--u-titre:Bungee,Impact,sans-serif}
+.embed .pad{padding-bottom:16px}.embed #buzz{width:150px}
+/* hors vidéo, l'écran rétrécit pour laisser la place au code et aux réponses */
+.tel.petit #stage{max-width:min(100vw,calc(32vh*16/9))}.tel.petit #card h1.code{font-size:clamp(40px,11vh,90px)}.tel.petit main{max-width:min(100vw,900px)}.tel .act{position:static}
+@media (min-width:1000px){.tel main{zoom:1.1}}

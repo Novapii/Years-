@@ -1,5 +1,5 @@
 @font-face{font-family:"Bowlby One";src:url(../bowlby.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Figtree;src:url(../trailer/instrument-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(../figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#dccfff,#1c1036);--ink:light-dark(#2a1259,#f1eaff);--card:light-dark(#fbf9ff,#36215f);--red:light-dark(#6a2be0,#ff9a3d);--soft:light-dark(#c3b0f7,#2a1850);--btn:light-dark(#2a1259,#ff9a3d);--btnink:light-dark(#fff,#1f0f2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -89,3 +89,6 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 .clues.mini{font-size:16px;margin-top:10px}.clues.mini li{margin:2px 0}.nom.mini{font-size:20px;margin:6px 0 0}
 .tel .clues{font-size:clamp(20px,3.4vw,34px)}.tel .sheet h2{font-size:clamp(22px,3.4vw,36px)}
 ::placeholder{color:light-dark(#6d5a97,#b9a6e6);opacity:1}
+
+:root{--u-carte:var(--card);--u-texte:var(--ink);--u-creux:var(--soft);--u-fort:var(--red);--u-fort-t:light-dark(#fff,#1f0f2b);--u-gagne:var(--btn);--u-gagne-t:var(--btnink);--u-r:14px;--u-titre:"Bowlby One",Impact,sans-serif}
+.embed .pad{padding-bottom:16px}.embed #buzz{width:150px}

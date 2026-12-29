@@ -99,6 +99,7 @@ const play = () => {
 const stop = () => { clearInterval(timer); clearTimeout(late); if (ytOK) yt.pauseVideo(); if (P.st === 'on' || P.st === 'load' || P.st === 'touch') P.st = 'off'; };
 
 const paint = () => {
+  document.body.classList.toggle('petit', (S.s === 'lobby' || S.s === 'end' || !!S.rev) && !P.full);
   const playing = inPlay(), buzz = S.r?.buzz && S.pl.find(p => p.id === S.r.buzz), on = playing && P.st === 'on', card = $('card'), go = $('go'), tap = $('tap'), full = playing && P.full;
   card.hidden = playing; $('film').className = full ? 'full' : '';
   stage.className = !playing ? 'open' : on ? 'play' : 'shut'; if (playing && P.st === 'touch') stage.classList.add('touch');
@@ -122,28 +123,28 @@ const ownc = () => { const n = parseOwn(S.own).length, l = S.own.split('\n').fil
 const home = () => {
   const n = pool().length; $('card').innerHTML = '<h1>Pilote</h1><p>Regarde la bande-annonce, devine l\'année de la première saison.</p>';
   const tel = S.mode === 'tel' && NET;
-  return `<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3><div class="row">${B('mode', 'solo', 'Un seul téléphone', '', press(!tel))}${B('mode', 'tel', 'Chacun son téléphone', '', press(tel) + (NET ? '' : ' disabled'))}</div>
+  return `<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3>${modesHTML(tel,NET)}
 ${tel ? '<p>Cet appareil montre les bandes-annonces : une télé, un ordinateur ou une tablette, c\'est l\'idéal. Les autres scannent un code et jouent tous en même temps, avec un buzzer.</p>' : `${NET === 0 ? '<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>' : ''}<h3>Joueurs ou équipes</h3>${S.names.map((x, i) => `<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${esc(x)}">${S.names.length > 2 ? B('del', i, '×', '', `aria-label="Retirer le joueur ${i + 1}"`) : ''}</div>`).join('')}
 ${S.names.length < 8 ? B('add', '', 'Ajouter un joueur', 'wide') : ''}`}
-<h3>Points à atteindre</h3><div class="row">${[5, 7, 10].map(g => B('goal', g, g, '', press(S.goal === g))).join('')}</div>
+${reglagesHTML(`${S.goal} points, ${S.big ? 'grandes séries' : 'toutes les séries'}${S.src === 'all' ? '' : S.src === 'f' ? ', françaises' : ', étrangères'}${S.dec.every(Boolean) ? '' : ', époques choisies'}`,`<h3>Points à atteindre</h3><div class="row">${[5, 7, 10].map(g => B('goal', g, g, '', press(S.goal === g))).join('')}</div>
 <h3>Séries</h3><div class="row">${[[1, 'Grandes séries'], [0, 'Toutes les séries']].map(([v, t]) => B('big', v, t, '', press(S.big === v))).join('')}</div>
 <div class="row" style="margin-top:8px">${[['all', 'Tout'], ['f', 'Françaises'], ['i', 'Étrangères']].map(([v, t]) => B('src', v, t, '', press(S.src === v))).join('')}</div>
-<h3>Décennies</h3><div class="row">${DEC.map((d, i) => B('dec', i, d[0], '', press(S.dec[i]))).join('')}</div>
+<h3>Décennies</h3><div class="row">${DEC.map((d, i) => B('dec', i, d[0], '', press(S.dec[i]))).join('')}</div>`)}
 <details><summary>Règles du jeu</summary><ul><li>Le rideau s'ouvre sur 30 secondes de bande-annonce, sans le titre. Vous pouvez la revoir ou regarder la suite.</li><li>Chacun choisit une année à son tour, puis passe le téléphone. Les réponses restent cachées jusqu'à la fin.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Celui qui dit le titre de la série avant la réponse gagne ${TITRE} points, et l'année ne compte plus.</li><li>Le premier au nombre de points choisi gagne.</li><li>L'année retenue est celle de la première diffusion de la première saison.</li></ul></details>
 <details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde regarde la même bande-annonce et choisit une année sur son téléphone, en même temps.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Tu connais le titre ? Buzze : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'année.</li><li>Raté, tu ne peux plus donner le titre de cette série. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Titre français ou original, les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
 <details ${S.own ? 'open' : ''}><summary>Ajouter mes séries</summary><p>Une par ligne : titre ; année ; lien YouTube de la bande-annonce.</p><textarea id="own" rows="4" placeholder="Titre ; 1998 ; https://youtu.be/...">${esc(S.own)}</textarea><p class="small" id="ownc">${ownc()}</p></details>
 <p class="small">Bandes-annonces lues sur YouTube. Données et affiches : TMDB. Ce jeu utilise TMDB mais n'est ni approuvé ni certifié par TMDB.</p>
 <div class="act">${B(tel ? 'create' : 'start', '', tel ? 'Ouvrir la partie' : 'Lancer la partie', 'main', n < 30 ? 'disabled' : '')}<span class="small" style="text-align:center">${n < 30 ? `${n} séries : il en faut au moins 30, ajoute une décennie.` : `${n} séries en jeu`}</span></div>`;
 };
-const score = () => `<div class="score">${S.pl.map((p, i) => `<span class="${i === S.turn && !S.rev ? 'on' : ''}"><b>${esc(p.n)}</b>${pts(p)}/${S.goal} points</span>`).join('')}</div>`;
+const score = () => `<div class="score">${S.pl.map((p, i) => `<span class="${S.rev?'':i===S.turn?'on':S.gs[i]!=null?'ok':''}"><b>${esc(p.n)}</b>${pts(p)}/${S.goal} points</span>`).join('')}</div>`;
 const leave = () => `<div class="row" style="margin-top:12px">${S.quit ? B('quit2', '', 'Arrêter la partie') + B('quit0', '', 'Continuer', 'plain') : B('quit', '', 'Quitter la partie', 'plain small')}</div>`;
 // réponses de tous, de la plus proche à la plus lointaine
 const reveal = x => {
   const w = S.pl.map((p, i) => i).filter(i => earn(i)), who = esc(w.map(i => S.pl[i].n).join(' et ')), l = Object.keys(S.gs).map(Number).sort((a, b) => Math.abs(S.gs[a] - x.y) - Math.abs(S.gs[b] - x.y));
   return score() + `<div class="rev" style="--d:${col(x.y)}">${x.im ? `<img src="https://image.tmdb.org/t/p/w342/${x.im}.jpg" alt="Affiche de ${esc(x.t)}">` : ''}<div><div class="big">${x.y}</div><h2>${esc(x.t)}</h2>${x.vo ? `<p>${esc(x.vo)}</p>` : ''}</div></div>
 <p class="msg" role="status">${S.bonus != null ? `${who} a trouvé le titre : ${TITRE} points.` : w.length > 1 ? `Égalité : ${who} gagnent ${pt(earn(w[0]))}.` : earn(w[0]) === PILE ? `Année exacte ! ${who} gagne ${PILE} points.` : `${who} est le plus proche : 1 point.`}</p>
-${frise([...l].sort((a, b) => S.gs[a] - S.gs[b]).map(i => ({ y: S.gs[i], w: earn(i) })), [[x.y, '', 'r']])}
-<ul class="crew">${l.map(i => `<li class="${earn(i) ? 'win' : ''}"><b>${esc(S.pl[i].n)}</b><span>${S.gs[i]}, ${ecart(S.gs[i], x.y)}</span>${earn(i) ? `<small>+${pt(earn(i))}</small>` : ''}</li>`).join('')}</ul>
+${frise([...l].sort((a, b) => S.gs[a] - S.gs[b]).map(i => ({ y: S.gs[i], w: earn(i) })), [[x.y, String(x.y), 'r']])}
+${classementHTML(S.pl.map((p,i)=>({n:p.n,v:S.gs[i],y:x.y,pts:earn(i),titre:S.bonus===i?'A dit le titre':''})),'')}
 <h3>Quelqu'un a dit le titre avant ? (${TITRE} points)</h3><div class="row">${S.pl.map((p, i) => B('bonus', i, esc(p.n), '', press(S.bonus === i))).join('')}</div>
 <div class="row" style="margin-top:14px">${B('full', '', 'Voir la bande-annonce en entier', '', ytOK && P.list[P.i] ? '' : 'disabled')}</div>
 <details><summary>Année fausse ?</summary><p>Ta correction est gardée pour les prochaines parties.</p><div class="pl"><input id="fix" type="number" inputmode="numeric" aria-label="Année corrigée" value="${x.y}">${B('fix', '', 'OK')}</div></details>${leave()}
@@ -157,13 +158,14 @@ const turn = () => {
 <div class="yr">${B('step', -1, '−', '', 'aria-label="Un an de moins"')}<div class="big year" id="big" aria-live="polite">${S.g ?? '????'}</div>${B('step', 1, '+', '', 'aria-label="Un an de plus"')}</div>
 ${frise([], [], 1)}
 <p id="hint">Le plus proche de la bonne année gagne.</p>
-${done.length ? `<p class="small" style="text-align:center">${esc(done.map(i => S.pl[i].n).join(', '))} ${done.length > 1 ? 'ont' : 'a'} déjà répondu.</p>` : `<div style="margin-top:14px">${B('broken', '', 'Changer de série', 'small wide')}</div>`}${leave()}
+${done.length?'':`<div style="margin-top:14px">${B('broken', '', 'Changer de série', 'small wide')}</div>`}${leave()}
 <div class="act">${B('reveal', '', last ? 'Valider et révéler' : `Valider, puis passer à ${esc(S.pl[(S.turn + 1) % S.pl.length].n)}`, 'main', S.g == null ? 'disabled' : '')}</div>`;
 };
 const end = () => {
   const r = [...S.pl].sort((a, b) => pts(b) - pts(a)), w = r[0], tie = r.filter(p => pts(p) === pts(w));
   $('card').innerHTML = tie.length > 1 ? `<h2>Égalité</h2><p>${esc(tie.map(p => p.n).join(' et '))}</p>` : `<h2>${esc(w.n)}</h2><p>gagne la partie avec ${pt(pts(w))}</p>`;
-  return `${r.map(p => `<h3>${esc(p.n)} : ${pt(pts(p))}</h3><ul class="tl">${tl(p).map(ticket).join('')}</ul>`).join('')}
+  return `${podiumHTML(S.pl.map(p => ({ n: p.n, p: pts(p) })))}
+<details><summary>Voir les réponses gagnées</summary>${r.map(p => `<h3>${esc(p.n)} : ${pt(pts(p))}</h3><ul class="tl">${tl(p).map(ticket).join('')}</ul>`).join('')}</details>
 <div class="act">${B(S.room ? 'telstart' : 'start', '', 'Revanche', 'main')}${B('home', '', 'Changer les réglages')}</div>`;
 };
 
@@ -233,9 +235,9 @@ const title = (p, v) => {
 // titre refusé à tort : on peut le compter après coup
 const grant = id => { const r = S.r, p = S.pl.find(o => o.id === id); if (!S.rev || !p || !r.wrong.some(w => w.id === id)) return; r.wrong = r.wrong.filter(w => w.id !== id); if (!r.win[id]) p.tl.push(S.cur); p.x = (p.x || 0) + TITRE - (r.exact[id] ? PILE : 1); r.win[id] = 1; r.given = [...(r.given || []), id]; render(); };
 // tout le monde a répondu : on laisse 3 secondes pour un dernier buzz
-const check = () => { clearTimeout(endT); if (S.s !== 'tel' || S.rev || S.r.buzz) return; const l = S.pl.filter(p => p.on); if (l.length && l.every(p => S.r.ans[p.id] != null)) endT = setTimeout(doReveal, 3000); };
-const doReveal = () => {
-  if (S.s !== 'tel' || S.rev) return; const r = S.r, y = film().y; clearTimeout(endT); clearTimeout(buzzT); r.buzz = null;
+const check = () => { clearTimeout(endT); if (S.s !== 'tel' || S.rev || S.r.buzz) return; const l = S.pl.filter(p => p.on); if (l.length && l.every(p => S.r.ans[p.id] != null)) endT = setTimeout(() => doReveal(), 3000); };
+const doReveal = garde => {
+  if (S.s !== 'tel' || S.rev) return; const r = S.r, y = film().y;r.avant=Object.fromEntries(S.pl.map(p=>[p.id,[p.tl.length,p.x||0]])); clearTimeout(endT); clearTimeout(buzzT); r.buzz = null;
   if (r.title) { const p = S.pl.find(o => o.id === r.title); if (p) { r.win[p.id] = 1; p.x = (p.x || 0) + TITRE - 1; } }
   else for (const id of proches(r.ans, y)) { const p = S.pl.find(o => o.id === id); if (!p) continue; r.win[id] = 1; if (r.ans[id] === y) { r.exact[id] = 1; p.x = (p.x || 0) + PILE - 1; } }
   r.y = y;
@@ -251,8 +253,8 @@ const push = () => {
   setTimeout(() => {
     queued = 0; if (!S.room) return; const r = S.r, tel = S.s === 'tel', x = tel && S.rev ? film() : null, b = r?.buzz && S.pl.find(p => p.id === r.buzz);
     const all = { phase: S.s === 'tel' ? (S.rev ? 'reveal' : 'round') : S.s, r: S.n, goal: S.goal, gain: TITRE, pile: PILE, lo: lo(), hi: thisYear, go: r?.go ? 1 : 0, off: P.st === 'off' ? 1 : 0, more: P.to < P.max - 1 ? 1 : 0, buzz: b ? b.n : null, title: r?.title ? S.pl.find(p => p.id === r.title)?.n || '' : null,
-      pl: S.pl.map(p => ({ n: p.n, b: pts(p), on: p.on, ok: tel && r.ans[p.id] != null ? 1 : 0, win: r?.win[p.id] ? 1 : 0 })), film: x ? { t: x.t, vo: x.vo, y: x.y, im: x.im } : null };
-    const me = {}; for (const p of S.pl) me[p.id] = { b: pts(p), tl: tl(p).map(f => ({ y: f.y, t: f.t })), ans: tel ? r.ans[p.id] ?? null : null, out: r?.out.includes(p.id) ? 1 : 0, buzz: r?.buzz === p.id ? { n: r.bn, hand: r.hand, vague: r.vague, sec: DELAI } : null, win: r?.win[p.id] ? 1 : 0, exact: r?.exact[p.id] ? 1 : 0, title: r?.title === p.id || r?.given?.includes(p.id) ? 1 : 0 };
+      pl: S.pl.map(p => ({ n: p.n, b: pts(p), on: p.on, ok: tel && r.ans[p.id] != null ? 1 : 0, win: r?.win[p.id] ? 1 : 0, ...(tel && S.rev ? { g: r.ans[p.id] ?? null, plus: gain(p) } : {}) })), film: x ? { t: x.t, vo: x.vo, y: x.y, im: x.im } : null };
+    const me = {}; for (const p of S.pl) me[p.id] = { b: pts(p),i:S.pl.indexOf(p), tl: tl(p).map(f => ({ y: f.y, t: f.t })), ans: tel ? r.ans[p.id] ?? null : null, out: r?.out.includes(p.id) ? 1 : 0, buzz: r?.buzz === p.id ? { n: r.bn, hand: r.hand, vague: r.vague, sec: DELAI } : null, win: r?.win[p.id] ? 1 : 0, exact: r?.exact[p.id] ? 1 : 0, title: r?.title === p.id || r?.given?.includes(p.id) ? 1 : 0 };
     post('push', { code: S.room.code, key: S.room.key, all, me }).catch(() => {});
   }, 40);
 };
@@ -261,6 +263,11 @@ const mine = () => {
   const box = $('mine'), on = S.room?.me && S.s !== 'home', src = on ? 'manette?embed=1&code=' + S.room.code : '';
   box.hidden = !on; if (box.dataset.src !== src) { box.dataset.src = src; box.innerHTML = on ? `<iframe src="${src}" title="Ma manette"></iframe>` : ''; }
 };
+// points de la manche pour le joueur p, et tableau des réponses
+const gain=p=>{const r=S.r;return r.title===p.id||r.given?.includes(p.id)?TITRE:r.win[p.id]?(r.exact[p.id]?PILE:1):0};
+const tableau=()=>classementHTML(S.pl.map(p=>({n:p.n,v:S.r.ans[p.id],y:S.r.y,pts:gain(p),titre:gain(p)===TITRE?'A trouvé le titre':'',total:pt(pts(p))})),'');
+// année corrigée après coup : on rejoue le calcul des points de la manche
+const recompte=()=>{const r=S.r;for(const p of S.pl){const a=r.avant?.[p.id];if(a){p.tl=p.tl.slice(0,a[0]);p.x=a[1]}}r.win={};r.exact={};S.rev=0;const d=r.given||[];r.given=null;doReveal(1);for(const id of d){r.wrong.push({id,v:''});grant(id)}};
 const crew = () => `<ul class="crew">${S.pl.map(p => { const r = S.r, b = r?.buzz === p.id, a = S.s === 'tel' && r.ans[p.id] != null, win = S.rev && r.win[p.id];
   const st = !p.on ? 'Déconnecté' : S.s === 'lobby' ? 'Prêt' : S.rev ? (r.title === p.id || r.given?.includes(p.id) ? `Titre trouvé, +${TITRE} points` : r.title ? 'Pas de point' : a ? `${r.ans[p.id]}, ${ecart(r.ans[p.id], r.y)}${win ? ` : +${r.exact[p.id] ? PILE : 1}` : ''}` : 'Pas de réponse') : b ? (r.hand ? 'À son tour' : 'Buzz !') : r.buzz ? 'Bloqué' : a ? 'A répondu' : 'Réfléchit...';
   return `<li class="${b ? 'bz' : win ? 'win' : a || S.s === 'lobby' && p.on ? 'ok' : ''}${p.on ? '' : ' gone'}"><b>${esc(p.n)}</b><span>${st}</span>${S.s === 'lobby' ? B('kick', p.id, '×', 'x', `aria-label="Retirer ${esc(p.n)}"`) : `<small>${pts(p)}/${S.goal} points</small>`}</li>`; }).join('')}</ul>`;
@@ -275,14 +282,16 @@ ${S.pl.length ? crew() : '<p class="msg">En attente du premier joueur...</p>'}<d
 const party = () => {
   const r = S.r, x = film(), last = S.pl.some(p => pts(p) >= S.goal), tb = r.title && S.pl.find(p => p.id === r.title);
   const foot = `<div class="row">${also()}${S.quit ? B('quit2', '', 'Arrêter la partie') + B('quit0', '', 'Continuer', 'plain') : B('quit', '', 'Quitter', 'plain small')}<span class="small code2">Code ${S.room.code}</span></div>`;
-  if (S.rev) return `<div class="rev" style="--d:${col(x.y)}">${x.im ? `<img src="https://image.tmdb.org/t/p/w342/${x.im}.jpg" alt="Affiche de ${esc(x.t)}">` : ''}<div><div class="big">${x.y}</div><h2>${esc(x.t)}</h2>${x.vo ? `<p>${esc(x.vo)}</p>` : ''}${tb ? `<p>Titre trouvé par ${esc(tb.n)}</p>` : ''}</div></div>${crew()}${r.wrong.map(w => `<div class="said"><span>${esc(S.pl.find(p => p.id === w.id)?.n || '')} avait dit « ${esc(w.v)} »</span>${B('grant', w.id, 'Compter juste', 'small')}</div>`).join('')}
-<div class="row">${B('full', '', 'Voir la bande-annonce en entier', '', ytOK && P.list[P.i] ? '' : 'disabled')}${B('telnext', '', last ? 'Voir le gagnant' : 'Série suivante', 'gold')}</div>${foot}`;
+  if (S.rev) return `<div class="rev" style="--d:${col(x.y)}">${x.im ? `<img src="https://image.tmdb.org/t/p/w342/${x.im}.jpg" alt="Affiche de ${esc(x.t)}">` : ''}<div><div class="big">${x.y}</div><h2>${esc(x.t)}</h2>${x.vo ? `<p>${esc(x.vo)}</p>` : ''}${tb ? `<p>Titre trouvé par ${esc(tb.n)}</p>` : ''}</div></div>${tableau()}${r.wrong.map(w => `<div class="said"><span>${esc(S.pl.find(p => p.id === w.id)?.n || '')} avait dit « ${esc(w.v)} »</span>${B('grant', w.id, 'Compter juste', 'small')}</div>`).join('')}
+<div class="row">${B('full', '', 'Voir la bande-annonce en entier', '', ytOK && P.list[P.i] ? '' : 'disabled')}${B('telnext', '', last ? 'Voir le gagnant' : 'Série suivante', 'gold')}</div>
+<details><summary>Année fausse ?</summary><p>Ta correction est gardée pour les prochaines parties.</p><div class="pl"><input id="fix" type="number" inputmode="numeric" aria-label="Année corrigée" value="${x.y}">${B('fix', '', 'OK')}</div></details>${foot}`;
   const w = r.wrong.at(-1), miss = w ? `${esc(S.pl.find(p => p.id === w.id)?.n || '')} a dit « ${esc(w.v)} » : raté. ` : '', bz = r.buzz && S.pl.find(p => p.id === r.buzz);
   return `<div class="row after" id="after" hidden>${B('again', '', 'Revoir')}${B('more', '', 'Voir la suite', '', 'id="more"')}</div>
 <p class="msg" role="status">${miss}${bz ? `${esc(bz.n)} cherche le titre, tout est bloqué.` : `Le plus proche de l'année gagne 1 point, ${PILE} si c'est pile. Tu connais le titre ? Buzze : ${TITRE} points !`}</p>${crew()}
 <div class="row">${B('telskip', '', 'Changer de série')}${B('telreveal', '', 'Révéler maintenant')}</div>${foot}`;
 };
 
+let vu='';
 const render = top => {
   const f = document.activeElement, a = f?.dataset?.a, v = f?.dataset?.v, open = [...app.querySelectorAll('details')].map(d => d.open), y = scrollY;
   if (S.s === 'play' && !film()) nextFilm();
@@ -290,6 +299,7 @@ const render = top => {
   if (!inPlay()) { stop(); P.k = null; }
   document.body.className = S.s === 'tel' || S.s === 'lobby' || S.room && S.s === 'end' ? 'tel' : ''; mine();
   app.innerHTML = S.s === 'home' ? home() : S.s === 'play' ? turn() : S.s === 'lobby' ? lobby() : S.s === 'tel' ? party() : end();
+  app.classList.toggle('top-rev',!!(top&&S.rev));if(top&&S.rev)roule(app.querySelector('.rev .big'));if(S.s==='end'&&vu!=='end')confettis(['#62dfd0','#d92f78','#e3d32f','#2f45d6','#fff']);vu=S.s;
   if (!top) { app.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; }); scrollTo(0, y); if (a) app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
   save(); paint(); cue();
 };
@@ -313,7 +323,7 @@ const A = {
   broken() { stop(); P.tries = 0; nextFilm(); render(1); },
   reveal() { if (S.g == null) return; S.gs[S.turn] = S.g; S.g = null; S.turn = (S.turn + 1) % S.pl.length; if (Object.keys(S.gs).length >= S.pl.length) { S.rev = 1; stop(); } render(1); },
   bonus(i) { S.bonus = S.bonus === +i ? null : +i; render(); },
-  fix() { const y = +$('fix').value; if (y >= 1900 && y <= thisYear) { S.fix[S.cur] = y; index(); render(1); } },
+  fix() { const y = +$('fix').value; if (y >= 1900 && y <= thisYear) { S.fix[S.cur] = y; index(); if(S.s==='tel'&&S.rev)return recompte();render(1); } },
   next() {
     S.pl.map((p, i) => earn(i)).forEach((n, i) => { if (n) { S.pl[i].tl.push(S.cur); S.pl[i].x = (S.pl[i].x || 0) + n - 1; } });
     stop(); if (S.pl.some(o => pts(o) >= S.goal)) S.s = 'end'; else { S.turn = S.first = (S.first + 1) % S.pl.length; nextFilm(); } render(1);

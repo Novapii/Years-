@@ -40,11 +40,11 @@ const view = () => {
 <div class="foot" style="padding-top:18px"><button class="main">Rejoindre</button></div></form>`];
   if (st === 'wait' || !me) return ['wait', '<p class="msg" style="margin-top:40px">Connexion à la partie...</p>'];
   if (all.phase === 'lobby') return ['lobby', head() + `<h2 style="margin-top:28px">C'est bon, tu es dans la partie</h2><p>${all.pl.map(p => esc(p.n)).join(', ')}</p><p>Garde ton téléphone en main et écoute la musique.</p><div class="foot">${B('start', '', 'Lancer la partie', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`];
-  if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b); return ['end', head() + `<h2 style="margin:22px 0 12px">${esc(r[0].n)} gagne la partie</h2>${r.map(p => `<p><b>${esc(p.n)}</b> : ${p.b} point${p.b > 1 ? 's' : ''}</p>`).join('')}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
+  if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b); return ['end', head() + `<h2 style="margin:22px 0 12px">${r.length>1&&r[0].b===r[1].b?'Égalité !':`${esc(r[0].n)} gagne la partie`}</h2>${podiumHTML(all.pl.map(p=>({n:p.n,p:p.b})))}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
   if (all.phase === 'reveal') {
     const f = all.song, a = me.ans, w = me.win;
     return ['reveal', head() + `<div class="rev" style="--d:${col(f.y)}"><div class="big">${f.y}</div><h2>${esc(f.t)}</h2><p>${esc(f.a)}</p></div>
-<div class="res ${w ? 'win' : ''}" role="status">${me.title ? `Titre trouvé : +${all.gain} points` : all.title ? `${esc(all.title)} a trouvé le titre` : me.exact ? `Année exacte : +${all.pile} points` : a == null ? 'Tu n\'as pas répondu' : `${a}, ${ecart(a, f.y)}<br>${w ? 'Le plus proche : +1 point' : `Plus proche : ${esc(all.pl.filter(p => p.win).map(p => p.n).join(', '))}`}`}</div>${tickets()}<div class="foot">${B('next', '', all.pl.some(p => p.b >= all.goal) ? 'Voir le gagnant' : 'Chanson suivante', 'main')}</div>`];
+<div class="res ${w ? 'win' : ''}" role="status">${me.title ? `Titre trouvé : +${all.gain} points` : all.title ? `${esc(all.title)} a trouvé le titre` : me.exact ? `Année exacte : +${all.pile} points` : a == null ? 'Tu n\'as pas répondu' : `${a}, ${ecart(a, f.y)}<br>${w ? 'Le plus proche : +1 point' : `Plus proche : ${esc(all.pl.filter(p => p.win).map(p => p.n).join(', '))}`}`}</div>${classementHTML(all.pl.map((p,i)=>({n:p.n,v:p.g,y:f.y,pts:p.plus,titre:p.plus===all.gain?'A trouvé le titre':'',total:pt(p.b),moi:i===me.i})),'')}<div class="foot">${B('next', '', all.pl.some(p => p.b >= all.goal) ? 'Voir le gagnant' : 'Chanson suivante', 'main')}</div>`];
   }
   if (me.buzz) return ['quiz' + me.buzz.n, head() + `<h2 style="margin:22px 0 12px">${me.buzz.hand ? 'À toi ! Quelle est cette chanson ?' : 'Quelle est cette chanson ?'}</h2><div class="clock" style="animation-duration:${me.buzz.sec}s"></div>
 <form id="t" class="quiz"><input id="title" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" autofocus aria-label="Titre de la chanson" placeholder="Écris le titre"><p id="vague" role="status" hidden>Tu y es presque : laquelle exactement ? Écris le titre complet.</p><button class="main">Valider le titre</button></form>${B('pass', '', 'Je ne sais pas', 'plain')}`];
@@ -56,6 +56,8 @@ const view = () => {
   return ['play', head() + bz + `<div class="yr">${B('step', -1, '−', '', 'aria-label="Un an de moins"')}<div class="big year" id="big" aria-live="polite">${g ?? '????'}</div>${B('step', 1, '+', '', 'aria-label="Un an de plus"')}</div>
 ${friseHTML(all.lo, all.hi, [], [], g ?? 1990)}<p id="hint">Le plus proche de la bonne année gagne.</p>${vid}<div class="foot">${B('ans', '', 'Valider mon année', 'main', g == null || sent ? 'disabled' : '')}</div>`];
 };
+// manette affichée sous l'écran : le cadre prend la hauteur du contenu
+const fit = () => { if (embed) requestAnimationFrame(() => { try { frameElement.style.height = pad.offsetHeight + 'px'; } catch (e) {} }); };
 let html = '', drag = 0;
 const draw = () => {
   if (drag && all?.phase === 'round' && me && !me.buzz && !all.buzz && me.ans == null) return; // ne pas arracher le curseur pendant qu'on le déplace
@@ -63,7 +65,7 @@ const draw = () => {
   // on ne touche pas au champ pendant que le joueur écrit
   if (k === shown && k.startsWith('quiz')) { const v = $('vague'); if (v) v.hidden = !me.buzz.vague; const b = pad.querySelector('#t button'); if (b) b.disabled = !!sent; if (me.buzz.vague && !sent) $('title').focus(); return; }
   if (h === html && k === shown) return; const y = scrollY, a = document.activeElement?.dataset?.a, v = document.activeElement?.dataset?.v; html = h;
-  pad.innerHTML = h; if (k === shown) { scrollTo(0, y); if (a) pad.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0); if (k !== shown && k.startsWith('quiz')) $('title').focus(); shown = k;
+  pad.innerHTML = h; if (k === shown) { scrollTo(0, y); if (a) pad.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0); if (k !== shown && k.startsWith('quiz')) $('title').focus(); if(k!==shown){pad.classList.toggle('top-rev',k==='reveal');if(k==='reveal')roule(pad.querySelector('.rev .big'));if(k==='end'&&shown)confettis(['#e2301a','#1f0f2b','#f7a8c4','#5fd3e6','#fff'])} fit(); shown = k;
 };
 const A = {
   start() { say('start'); }, next() { say('next'); }, again() { say('again'); }, undo() { g = typeof me.ans === 'number' ? me.ans : null; say('undo'); },

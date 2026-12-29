@@ -22,9 +22,10 @@ En local : `node server.js`, puis http://localhost:3000
 - `index.html` : le choix du jeu
 - `years/`, `trailer/`, `series/`, `age/` : un dossier par jeu. `jeu.js` est l'écran, `manette.js` le téléphone avec le buzzer
 - `server.js` : sert les quatre jeux et relie l'écran aux téléphones, sans dépendance
+- `ui.js`, `ui.css` : éléments communs aux quatre jeux (choix du mode, réglages, classement, podium, confettis)
 - `titres.js` : vérifie les titres écrits au buzzer, avec tolérance
 - `qr.js` : QR code ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT)
-- polices : Bowlby One, Bungee et Instrument Sans (licence OFL)
+- polices : Bowlby One, Bungee, Figtree et Instrument Sans (licence OFL)
 
 ## Ajouter une chanson
 

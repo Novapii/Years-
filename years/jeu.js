@@ -62,25 +62,25 @@ const card=x=>`<li class="c" style="--d:${col(x.y)}"><span class="big">${x.y}</s
 const B=(a,v,t,c='',x='')=>`<button type="button" data-a="${a}" data-v="${v}" class="${c}" ${x}>${t}</button>`;
 const press=b=>`aria-pressed="${!!b}"`;
 const home=()=>{const n=pool().length,tel=S.mode==='tel'&&NET;return `<div class="hero">${vinyl(1)}<div><h1>Years ??</h1><p>Écoute la chanson et devine son année.</p></div></div>
-<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3><div class="row">${B('mode','solo','Un seul téléphone','',press(!tel))}${B('mode','tel','Chacun son téléphone','',press(tel)+(NET?'':' disabled'))}</div>
+<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3>${modesHTML(tel,NET)}
 ${tel?'<p>Cet appareil joue la musique : une télé, un ordinateur, une tablette ou un téléphone sur une enceinte. Les autres scannent un code et répondent tous en même temps, avec un buzzer.</p>':`${NET===0?'<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>':''}<h3>Joueurs ou équipes</h3>${S.names.map((x,i)=>`<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${S.names.length>2?B('del',i,'×','',`aria-label="Retirer le joueur ${i+1}"`):''}</div>`).join('')}
 ${S.names.length<8?B('add','','Ajouter un joueur','','style="width:100%"'):''}`}
-<h3>Points à atteindre</h3><div class="row">${[5,7,10].map(g=>B('goal',g,g,'',press(S.goal===g))).join('')}</div>
+${reglagesHTML(`${S.goal} points, ${S.big?'grands tubes':'tous les titres'}${S.src==='all'?'':S.src==='f'?', françaises':', internationales'}${S.dec.every(Boolean)?'':', époques choisies'}`,`<h3>Points à atteindre</h3><div class="row">${[5,7,10].map(g=>B('goal',g,g,'',press(S.goal===g))).join('')}</div>
 <h3>Chansons</h3><div class="row">${[['all','Tout'],['f','Françaises'],['i','Internationales']].map(([v,t])=>B('src',v,t,'',press(S.src===v))).join('')}</div>
 <div class="row" style="margin-top:8px">${[[1,'Grands tubes'],[0,'Tous les titres']].map(([v,t])=>B('big',v,t,'',press(S.big===v))).join('')}</div>
-<h3>Décennies</h3><div class="row">${DEC.map((d,i)=>B('dec',i,d[0],'',press(S.dec[i]))).join('')}</div>
-<div class="act">${B(tel?'create':'start','',tel?'Ouvrir la partie':'Lancer la partie','main',n<30?'disabled':'')}<span class="small" style="text-align:center">${n<30?`${n} chansons : il en faut au moins 30, ajoute une décennie.`:`${n} chansons en jeu`}</span></div>
+<h3>Décennies</h3><div class="row">${DEC.map((d,i)=>B('dec',i,d[0],'',press(S.dec[i]))).join('')}</div>`)}
 <details><summary>Règles du jeu</summary><ul><li>Appuie sur Écouter : un extrait de 30 secondes démarre sans afficher le titre.</li><li>Chacun choisit une année à son tour, puis passe le téléphone. Les réponses restent cachées jusqu'à la fin.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Celui qui dit le titre avant la réponse gagne ${TITRE} points, et l'année ne compte plus.</li><li>Le premier au nombre de points choisi gagne.</li><li>L'année retenue est celle de la première sortie, en single ou en album.</li><li>Les extraits viennent de Deezer. Il faut une connexion internet.</li></ul></details>
 <details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde écoute le même extrait et choisit une année sur son téléphone, en même temps.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Tu connais le titre ? Buzze : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'année.</li><li>Raté, tu ne peux plus donner le titre de cette chanson. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Le titre suffit, sans l'artiste. Les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
-<details ${S.own?'open':''}><summary>Ajouter mes chansons</summary><p>Une par ligne : titre ; artiste ; année ; lien YouTube ou Spotify. Le lien est facultatif, l'extrait est cherché tout seul.</p><textarea id="own" rows="5" placeholder="Titre ; Artiste ; 1998 ; https://youtu.be/...">${esc(S.own)}</textarea><p class="small" id="ownc">${ownc()}</p></details>`};
+<details ${S.own?'open':''}><summary>Ajouter mes chansons</summary><p>Une par ligne : titre ; artiste ; année ; lien YouTube ou Spotify. Le lien est facultatif, l'extrait est cherché tout seul.</p><textarea id="own" rows="5" placeholder="Titre ; Artiste ; 1998 ; https://youtu.be/...">${esc(S.own)}</textarea><p class="small" id="ownc">${ownc()}</p></details>
+<div class="act">${B(tel?'create':'start','',tel?'Ouvrir la partie':'Lancer la partie','main',n<30?'disabled':'')}<span class="small" style="text-align:center">${n<30?`${n} chansons : il en faut au moins 30, ajoute une décennie.`:`${n} chansons en jeu`}</span></div>`};
 const ownc=()=>{const n=parse(S.own,'p').length,l=S.own.split('\n').filter(x=>x.trim()).length;return n+(n>1?' chansons ajoutées':' chanson ajoutée')+(l>n?`, ${l-n} à corriger`:'')};
-const score=()=>`<div class="top"><b>Years ??</b>${S.quit?`<span class="row">${B('quit2','','Arrêter la partie')}${B('quit0','','Continuer','plain')}</span>`:B('quit','','Quitter','plain')}</div><div class="score">${S.pl.map((p,i)=>`<span class="${i===S.turn&&!S.rev?'on':''}"><b>${esc(p.n)}</b>${pts(p)}/${S.goal} points</span>`).join('')}</div>`;
+const score=()=>`<div class="top"><b>Years ??</b>${S.quit?`<span class="row">${B('quit2','','Arrêter la partie')}${B('quit0','','Continuer','plain')}</span>`:B('quit','','Quitter','plain')}</div><div class="score">${S.pl.map((p,i)=>`<span class="${S.rev?'':i===S.turn?'on':S.gs[i]!=null?'ok':''}"><b>${esc(p.n)}</b>${pts(p)}/${S.goal} points</span>`).join('')}</div>`;
 // réponses de tous, de la plus proche à la plus lointaine
 const reveal=(x,q)=>{const w=S.pl.map((p,i)=>i).filter(i=>earn(i)),who=esc(w.map(i=>S.pl[i].n).join(' et ')),l=Object.keys(S.gs).map(Number).sort((a,b)=>Math.abs(S.gs[a]-x.y)-Math.abs(S.gs[b]-x.y));
 return score()+`<div class="rev" style="--d:${col(x.y)}"><div class="big">${x.y}</div><h2>${esc(x.t)}</h2><p>${esc(x.a)}</p></div>
 <p class="msg" role="status">${S.bonus!=null?`${who} a trouvé le titre : ${TITRE} points.`:w.length>1?`Égalité : ${who} gagnent ${pt(earn(w[0]))}.`:earn(w[0])===PILE?`Année exacte ! ${who} gagne ${PILE} points.`:`${who} est le plus proche : 1 point.`}</p>
-${frise([...l].sort((a,b)=>S.gs[a]-S.gs[b]).map(i=>({y:S.gs[i],w:earn(i)})),[[x.y,'','r']])}
-<ul class="crew">${l.map(i=>`<li class="${earn(i)?'win':''}"><b>${esc(S.pl[i].n)}</b><span>${S.gs[i]}, ${ecart(S.gs[i],x.y)}</span>${earn(i)?`<small>+${pt(earn(i))}</small>`:''}</li>`).join('')}</ul>
+${frise([...l].sort((a,b)=>S.gs[a]-S.gs[b]).map(i=>({y:S.gs[i],w:earn(i)})),[[x.y,String(x.y),'r']])}
+${classementHTML(S.pl.map((p,i)=>({n:p.n,v:S.gs[i],y:x.y,pts:earn(i),titre:S.bonus===i?'A dit le titre':''})),'')}
 <h3>Quelqu'un a dit le titre avant ? (${TITRE} points)</h3><div class="row">${S.pl.map((p,i)=>B('bonus',i,esc(p.n),'',press(S.bonus===i))).join('')}</div>
 <h3>Écouter en entier</h3>${links(x,q)}
 <details><summary>Année fausse ?</summary><p>Ta correction est gardée pour les prochaines parties.</p><div class="pl"><input id="fix" type="number" inputmode="numeric" aria-label="Année corrigée" value="${x.y}">${B('fix','','OK')}</div></details>
@@ -92,12 +92,13 @@ return score()+`<div class="deck">${vinyl(0)}<div><h2>À ${esc(p.n)} de répondr
 <div class="yr" style="margin-top:14px">${B('step',-1,'−','','aria-label="Un an de moins"')}<div class="big year" id="big" aria-live="polite">${S.g??'????'}</div>${B('step',1,'+','','aria-label="Un an de plus"')}</div>
 ${frise([],[],1)}
 <p id="hint" style="font-weight:800;text-align:center;min-height:24px">Le plus proche de la bonne année gagne.</p>
-${done.length?`<p class="small" style="text-align:center">${esc(done.map(i=>S.pl[i].n).join(', '))} ${done.length>1?'ont':'a'} déjà répondu.</p>`:`${B('skip','','Changer de chanson','small','style="width:100%"')}
+${done.length?'':`${B('skip','','Changer de chanson','small','style="width:100%"')}
 <details><summary>Écouter en entier</summary><p>Attention, YouTube et Spotify affichent le titre.</p>${links(x,q)}<p></p></details>`}
 <div class="act">${B('reveal','',done.length===S.pl.length-1?'Valider et révéler':`Valider, puis passer à ${esc(next.n)}`,'main',S.g==null?'disabled':'')}</div>`};
 const end=()=>{const r=[...S.pl].sort((a,b)=>pts(b)-pts(a)),w=r[0],tie=r.filter(p=>pts(p)===pts(w));
 return `<div class="hero">${vinyl(1)}<div><h2 style="font-size:32px">${tie.length>1?'Égalité':esc(w.n)}</h2><p>${tie.length>1?esc(tie.map(p=>p.n).join(' et ')):`gagne la partie avec ${pt(pts(w))}`}</p></div></div>
-${r.map(p=>`<h3>${esc(p.n)} : ${pt(pts(p))}</h3><ul class="tl">${tl(p).map(card).join('')}</ul>`).join('')}
+${podiumHTML(S.pl.map(p=>({n:p.n,p:pts(p)})))}
+<details><summary>Voir les réponses gagnées</summary>${r.map(p=>`<h3>${esc(p.n)} : ${pt(pts(p))}</h3><ul class="tl">${tl(p).map(card).join('')}</ul>`).join('')}</details>
 <div class="act">${B(S.room?'telstart':'start','','Revanche','main')}${B('home','','Changer les réglages')}</div>`};
 
 // ==== chacun son téléphone : cet écran mène la partie, les téléphones répondent
@@ -155,8 +156,8 @@ const title=(p,v)=>{const r=S.r;if(r?.buzz!==p.id||S.rev)return;const ok=v==null
 // titre refusé à tort : on peut le compter après coup
 const grant=id=>{const r=S.r,p=S.pl.find(o=>o.id===id);if(!S.rev||!p||!r.wrong.some(w=>w.id===id))return;r.wrong=r.wrong.filter(w=>w.id!==id);if(!r.win[id])p.tl.push(S.cur);p.x=(p.x||0)+TITRE-(r.exact[id]?PILE:1);r.win[id]=1;r.given=[...(r.given||[]),id];render()};
 // tout le monde a répondu : on laisse 3 secondes pour un dernier buzz
-const check=()=>{clearTimeout(endT);if(S.s!=='tel'||S.rev||S.r.buzz)return;const l=S.pl.filter(p=>p.on);if(l.length&&l.every(p=>S.r.ans[p.id]!=null))endT=setTimeout(doReveal,3000)};
-const doReveal=()=>{if(S.s!=='tel'||S.rev)return;const r=S.r,y=SONGS.get(S.cur).y;clearTimeout(endT);clearTimeout(buzzT);r.buzz=null;r.y=y;au.pause();
+const check=()=>{clearTimeout(endT);if(S.s!=='tel'||S.rev||S.r.buzz)return;const l=S.pl.filter(p=>p.on);if(l.length&&l.every(p=>S.r.ans[p.id]!=null))endT=setTimeout(()=>doReveal(),3000)};
+const doReveal=garde=>{if(S.s!=='tel'||S.rev)return;const r=S.r,y=SONGS.get(S.cur).y;r.avant=Object.fromEntries(S.pl.map(p=>[p.id,[p.tl.length,p.x||0]]));clearTimeout(endT);clearTimeout(buzzT);r.buzz=null;r.y=y;au.pause();
  if(r.title){const p=S.pl.find(o=>o.id===r.title);if(p){r.win[p.id]=1;p.x=(p.x||0)+TITRE-1}}
  else for(const id of proches(r.ans,y)){const p=S.pl.find(o=>o.id===id);if(!p)continue;r.win[id]=1;if(r.ans[id]===y){r.exact[id]=1;p.x=(p.x||0)+PILE-1}}
  for(const p of S.pl)if(r.win[p.id])p.tl.push(S.cur);
@@ -167,11 +168,16 @@ const beep=(f,d)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGa
 const push=()=>{if(!S.room||queued)return;queued=1;setTimeout(()=>{queued=0;if(!S.room)return;
  const r=S.r,tel=S.s==='tel',x=tel&&S.rev?SONGS.get(S.cur):null,b=r?.buzz&&S.pl.find(p=>p.id===r.buzz);
  const all={phase:tel?(S.rev?'reveal':'round'):S.s,r:S.n,goal:S.goal,gain:TITRE,pile:PILE,lo:lo(),hi:thisYear,go:r?.go?1:0,off:G.st==='ok'&&r?.go&&!onAir()?1:0,buzz:b?b.n:null,title:r?.title?S.pl.find(p=>p.id===r.title)?.n||'':null,
-  pl:S.pl.map(p=>({n:p.n,b:pts(p),on:p.on,ok:tel&&r.ans[p.id]!=null?1:0,win:r?.win[p.id]?1:0})),song:x?{t:x.t,a:x.a,y:x.y}:null};
- const me={};for(const p of S.pl)me[p.id]={b:pts(p),tl:tl(p).map(f=>({y:f.y,t:f.t,a:f.a})),ans:tel?r.ans[p.id]??null:null,out:r?.out.includes(p.id)?1:0,buzz:r?.buzz===p.id?{n:r.bn,hand:r.hand,vague:r.vague,sec:DELAI}:null,win:r?.win[p.id]?1:0,exact:r?.exact[p.id]?1:0,title:r?.title===p.id||r?.given?.includes(p.id)?1:0};
+  pl:S.pl.map(p=>({n:p.n,b:pts(p),on:p.on,ok:tel&&r.ans[p.id]!=null?1:0,win:r?.win[p.id]?1:0,...(tel&&S.rev?{g:r.ans[p.id]??null,plus:gain(p)}:{})})),song:x?{t:x.t,a:x.a,y:x.y}:null};
+ const me={};for(const p of S.pl)me[p.id]={b:pts(p),i:S.pl.indexOf(p),tl:tl(p).map(f=>({y:f.y,t:f.t,a:f.a})),ans:tel?r.ans[p.id]??null:null,out:r?.out.includes(p.id)?1:0,buzz:r?.buzz===p.id?{n:r.bn,hand:r.hand,vague:r.vague,sec:DELAI}:null,win:r?.win[p.id]?1:0,exact:r?.exact[p.id]?1:0,title:r?.title===p.id||r?.given?.includes(p.id)?1:0};
  post('push',{code:S.room.code,key:S.room.key,all,me}).catch(()=>{})},40)};
 // manette affichée sous l'écran, pour jouer aussi sur cet appareil ; gardée hors du reste pour ne pas se recharger
 const mine=()=>{const box=$('mine'),on=S.room?.me&&S.s!=='home',src=on?'manette?embed=1&code='+S.room.code:'';box.hidden=!on;if((box.dataset.src||'')!==src){box.dataset.src=src;box.innerHTML=on?`<iframe src="${src}" title="Ma manette"></iframe>`:''}};
+// points de la manche pour le joueur p, et tableau des réponses
+const gain=p=>{const r=S.r;return r.title===p.id||r.given?.includes(p.id)?TITRE:r.win[p.id]?(r.exact[p.id]?PILE:1):0};
+const tableau=()=>classementHTML(S.pl.map(p=>({n:p.n,v:S.r.ans[p.id],y:S.r.y,pts:gain(p),titre:gain(p)===TITRE?'A trouvé le titre':'',total:pt(pts(p))})),'');
+// année corrigée après coup : on rejoue le calcul des points de la manche
+const recompte=()=>{const r=S.r;for(const p of S.pl){const a=r.avant?.[p.id];if(a){p.tl=p.tl.slice(0,a[0]);p.x=a[1]}}r.win={};r.exact={};S.rev=0;const d=r.given||[];r.given=null;doReveal(1);for(const id of d){r.wrong.push({id,v:''});grant(id)}};
 const crew=()=>`<ul class="crew">${S.pl.map(p=>{const r=S.r,b=r?.buzz===p.id,a=S.s==='tel'&&r.ans[p.id]!=null,win=S.rev&&r.win[p.id];
  const st=!p.on?'Déconnecté':S.s==='lobby'?'Prêt':S.rev?(r.title===p.id||r.given?.includes(p.id)?`Titre trouvé, +${TITRE} points`:r.title?'Pas de point':a?`${r.ans[p.id]}, ${ecart(r.ans[p.id],r.y)}${win?` : +${r.exact[p.id]?PILE:1}`:''}`:'Pas de réponse'):b?(r.hand?'À son tour':'Buzz !'):r.buzz?'Bloqué':a?'A répondu':'Réfléchit...';
  return `<li class="${b?'bz':win?'win':a||S.s==='lobby'&&p.on?'ok':''}${p.on?'':' gone'}"><b>${esc(p.n)}</b><span>${st}</span>${S.s==='lobby'?B('kick',p.id,'×','x',`aria-label="Retirer ${esc(p.n)}"`):`<small>${pts(p)}/${S.goal} points</small>`}</li>`}).join('')}</ul>`;
@@ -182,7 +188,7 @@ ${S.pl.length?crew():'<p class="msg">En attente du premier joueur...</p>'}<div c
 <div class="act">${B('telstart','','Lancer la partie','main',S.pl.length?'':'disabled')}</div>`};
 const party=()=>{const r=S.r,x=SONGS.get(S.cur),last=S.pl.some(p=>pts(p)>=S.goal),tb=r.title&&S.pl.find(p=>p.id===r.title),bz=r.buzz&&S.pl.find(p=>p.id===r.buzz),q=encodeURIComponent(x.a+' '+x.t);
  const foot=`<div class="row">${also()}${S.quit?B('quit2','','Arrêter la partie')+B('quit0','','Continuer','plain'):B('quit','','Quitter','plain small')}<span class="small code2">Code ${S.room.code}</span></div>`;
- if(S.rev)return `<div class="rev" style="--d:${col(x.y)}"><div class="big">${x.y}</div><h2>${esc(x.t)}</h2><p>${esc(x.a)}</p>${tb?`<p>Titre trouvé par ${esc(tb.n)}</p>`:''}</div>${crew()}${r.wrong.map(w=>`<div class="said"><span>${esc(S.pl.find(p=>p.id===w.id)?.n||'')} avait dit « ${esc(w.v)} »</span>${B('grant',w.id,'Compter juste','small')}</div>`).join('')}
+ if(S.rev)return `<div class="rev" style="--d:${col(x.y)}"><div class="big">${x.y}</div><h2>${esc(x.t)}</h2><p>${esc(x.a)}</p>${tb?`<p>Titre trouvé par ${esc(tb.n)}</p>`:''}</div>${tableau()}${r.wrong.map(w=>`<div class="said"><span>${esc(S.pl.find(p=>p.id===w.id)?.n||'')} avait dit « ${esc(w.v)} »</span>${B('grant',w.id,'Compter juste','small')}</div>`).join('')}
 <div class="act">${B('telnext','',last?'Voir le gagnant':'Chanson suivante','main')}</div>
 <details><summary>Écouter en entier</summary>${links(x,q)}<p></p></details>
 <details><summary>Année fausse ?</summary><p>Ta correction est gardée pour les prochaines parties.</p><div class="pl"><input id="fix" type="number" inputmode="numeric" aria-label="Année corrigée" value="${x.y}">${B('fix','','OK')}</div></details>${foot}`;
@@ -191,11 +197,13 @@ const party=()=>{const r=S.r,x=SONGS.get(S.cur),last=S.pl.some(p=>pts(p)>=S.goal
 <button type="button" id="gh" data-a="ghost" class="main red">Je prépare la chanson...</button>${crew()}
 <div class="row">${B('telskip','','Changer de chanson')}${B('telreveal','','Révéler maintenant')}</div>${foot}`};
 
+let vu='';
 const render=top=>{const f=document.activeElement,a=f?.dataset?.a,v=f?.dataset?.v,open=[...app.querySelectorAll('details')].map(d=>d.open);
   if(S.s==='play'&&!SONGS.get(S.cur))nextSong();
   if(S.s==='tel'&&!SONGS.get(S.cur))newRound();
   document.body.className=S.s==='tel'||S.s==='lobby'||S.room&&S.s==='end'?'tel':'';mine();
   const y=scrollY;app.innerHTML=S.s==='home'?home():S.s==='play'?play():S.s==='lobby'?lobby():S.s==='tel'?party():end();
+  app.classList.toggle('top-rev',!!(top&&S.rev));if(top&&S.rev)roule(app.querySelector('.rev .big'));if(S.s==='end'&&vu!=='end')confettis(['#e2301a','#1f0f2b','#f7a8c4','#5fd3e6','#fff']);vu=S.s;
   if(!top){app.querySelectorAll('details').forEach((d,i)=>{if(open[i])d.open=true});scrollTo(0,y);if(a)app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({preventScroll:true})}else scrollTo(0,0);save();if(!inPlay())au.pause();paint();cue()};
 const A={
  add(){S.names.push('');render();$('n'+(S.names.length-1))?.focus()},
@@ -205,7 +213,7 @@ const A={
  skip(){G.n=0;nextSong();render(1)},
  reveal(){if(S.g==null)return;S.gs[S.turn]=S.g;S.g=null;S.turn=(S.turn+1)%S.pl.length;if(Object.keys(S.gs).length>=S.pl.length)S.rev=1;render(1)},
  bonus(i){S.bonus=S.bonus===+i?null:+i;render()},grant,
- fix(){const y=+$('fix').value;if(y>=1900&&y<=thisYear){S.fix[S.cur]=y;index();render(1)}},
+ fix(){const y=+$('fix').value;if(y>=1900&&y<=thisYear){S.fix[S.cur]=y;index();if(S.s==='tel'&&S.rev)return recompte();render(1)}},
  next(){S.pl.map((p,i)=>earn(i)).forEach((n,i)=>{if(n){S.pl[i].tl.push(S.cur);S.pl[i].x=(S.pl[i].x||0)+n-1}});
   if(S.pl.some(o=>pts(o)>=S.goal))S.s='end';else{S.turn=S.first=(S.first+1)%S.pl.length;nextSong()}render(1)},
  ghost(){if(G.st==='net'||Date.now()-G.at>6e5){G.k=null;return cue()}if(onAir())return au.pause();listenTo()},
