@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Years ?? et Trailer</title>
+<meta name="description" content="Deux jeux de soirée sur le même site : devine l'année d'une chanson avec Years ??, ou celle d'une bande-annonce avec Trailer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e2301a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Years + Trailer">
+<style>
+@font-face{font-family:Bowlby;src:url(bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Bungee;src:url(trailer/bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Instrument;src:url(trailer/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#1c0a12;color:#fff3d9;font:16px/1.4 Instrument,system-ui,sans-serif}
+h1{font:700 20px/1.2 Instrument,system-ui,sans-serif;margin:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;text-align:center}
+main{flex:1;display:grid;grid-template-rows:1fr 1fr}
+.g{position:relative;overflow:hidden;min-height:220px;text-decoration:none;display:grid;outline-offset:-6px}
+.g:focus-visible{outline:4px solid #fff}
+.g h2{font-weight:400;line-height:1;margin:0;font-size:clamp(38px,12vw,72px)}.g p{margin:8px 0 0;font-weight:600;font-size:17px;max-width:20ch}
+.y{background:#ffcf1a;color:#1f0f2b;align-content:end;padding:20px}.y h2{font-family:Bowlby,Impact,sans-serif}
+.y svg{position:absolute;right:-56px;top:-84px;width:min(64vw,34dvh,300px);transition:transform 1.2s cubic-bezier(.3,.1,.2,1)}
+.y div{position:relative}
+.t{background:#fff3d9;color:#1c0a12;place-content:center;justify-items:center;text-align:center;padding:28px 24% 12px}.t h2{font-family:Bungee,Impact,sans-serif;color:#c21d38;font-size:clamp(34px,10.5vw,64px)}
+.t i{position:absolute;top:0;bottom:0;width:50%;transition:transform .7s cubic-bezier(.6,.05,.25,1);background:linear-gradient(#0000 62%,#0007),repeating-linear-gradient(90deg,#7d0d22 0,#c21d38 14px,#dd3550 20px,#c21d38 26px,#6d0a1d 40px)}
+.t .l{left:0;transform-origin:0 0;transform:scaleX(.32)}.t .r{right:0;transform-origin:100% 0;transform:scaleX(.32)}
+.t b{position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(ellipse 50% 100% at 50% 0,#a3142d 0 84%,#f4b942 85% 97%,#0000 98%) 0 0/12.5% 100%}
+@media (hover:hover){.y:hover svg{transform:rotate(140deg)}.t:hover i{transform:scaleX(.12)}}
+.y:active svg{transform:rotate(140deg)}.t:active i{transform:scaleX(.12)}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+label{font-weight:700;flex:1 1 100%;text-align:center}
+input,button{font:700 17px/1 Instrument,system-ui,sans-serif;min-height:48px;border:0;border-radius:10px;padding:0 16px}
+input{width:150px;text-align:center;text-transform:uppercase;letter-spacing:.15em;background:#3a1a28;color:#fff3d9}input::placeholder{color:#cba9b4;letter-spacing:0;text-transform:none;opacity:1}
+button{background:#fff3d9;color:#1c0a12;cursor:pointer}:is(input,button):focus-visible{outline:3px solid #f4b942;outline-offset:2px}
+#err{flex:1 1 100%;margin:0;text-align:center;font-weight:600}
+@media (min-width:760px){main{grid-template:1fr/1fr 1fr}.y{padding:36px}.y svg{top:-70px;width:min(38vw,60dvh,560px)}h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<h1>À quel jeu on joue ?</h1>
+<main>
+<a class="g y" href="years/"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#1b0d26"/><g fill="none" stroke="#4a3159" stroke-width="1.5"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="57"/><circle cx="100" cy="100" r="48"/></g><path d="M100 100 38 30A94 94 0 0 1 74 10ZM100 100l62 70a94 94 0 0 1-36 20Z" fill="#fff" opacity=".13"/><circle cx="100" cy="100" r="35" fill="#e2301a"/><path d="M100 65a35 35 0 0 1 0 70Z" fill="#f7a8c4"/><circle cx="100" cy="100" r="3.5" fill="#fff"/></svg><div><h2>Years ??</h2><p>Écoute la chanson, devine son année.</p></div></a>
+<a class="g t" href="trailer/"><i class="l"></i><i class="r"></i><b></b><h2>Trailer</h2><p>Regarde la bande-annonce, devine son année.</p></a>
+</main>
+<form id="join" hidden><label for="code">Une partie est déjà ouverte ? Tape son code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 lettres"><button>Rejoindre</button><p id="err" role="alert" hidden></p></form>
+<script>{
+// rejoindre par code n'existe que si le serveur tourne (pas en site statique)
+const f=document.getElementById('join'),c=document.getElementById('code'),e=document.getElementById('err'),say=t=>{e.textContent=t;e.hidden=!t};
+fetch('api/ping').then(r=>r.json()).then(d=>{f.hidden=!d.ok}).catch(()=>{});
+f.addEventListener('submit',async v=>{v.preventDefault();const k=c.value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(k))return say("Le code a 4 lettres. Il est affiché sur l'écran.");
+ try{const d=await (await fetch('api/where?code='+k)).json();d.game?location.href=d.game+'/manette?code='+k:say("Aucune partie avec ce code. Vérifie-le sur l'écran.")}catch(x){say('Connexion impossible. Réessaie.')}});
+}</script></body></html>

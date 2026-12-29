@@ -13,6 +13,7 @@ const connect = () => {
   es = new EventSource(`api/play?code=${M.code}&id=${M.id}&n=${encodeURIComponent(M.n)}`);
   es.onmessage = e => {
     const d = JSON.parse(e.data);
+    if (d.go) { es.close(); return location.replace(d.go); } // ce code est celui de l'autre jeu
     // le serveur vient peut-être de redémarrer : l'écran rouvre la partie en quelques secondes
     if (d.gone && all && tries < 20) { tries++; es.close(); es = null; st = 'wait'; draw(); return setTimeout(() => st === 'wait' && !es && connect(), 2000); }
     if (d.kick) { es.close(); es = null; all = null; st = 'form'; err = 'Tu as été retiré de la partie.'; return draw(); }

@@ -128,7 +128,7 @@ const ownc = () => { const n = parseOwn(S.own).length, l = S.own.split('\n').fil
 const home = () => {
   const n = pool().length; $('card').innerHTML = '<h1>Trailer</h1><p>Regarde la bande-annonce, devine son année.</p>';
   const tel = S.mode === 'tel' && NET;
-  return `<h3 style="margin-top:8px">Comment jouer ?</h3><div class="row">${B('mode', 'solo', 'Un seul téléphone', '', press(!tel))}${B('mode', 'tel', 'Chacun son téléphone', '', press(tel) + (NET ? '' : ' disabled'))}</div>
+  return `<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3><div class="row">${B('mode', 'solo', 'Un seul téléphone', '', press(!tel))}${B('mode', 'tel', 'Chacun son téléphone', '', press(tel) + (NET ? '' : ' disabled'))}</div>
 ${tel ? '<p>Cet appareil montre les bandes-annonces : une télé, un ordinateur ou une tablette, c\'est l\'idéal. Les autres scannent un code et jouent tous en même temps, avec un buzzer.</p>' : `${NET === 0 ? '<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>' : ''}<h3>Joueurs ou équipes</h3>${S.names.map((x, i) => `<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${esc(x)}">${S.names.length > 2 ? B('del', i, '×', '', `aria-label="Retirer le joueur ${i + 1}"`) : ''}</div>`).join('')}
 ${S.names.length < 8 ? B('add', '', 'Ajouter un joueur', 'wide') : ''}`}
 <h3>Points à atteindre</h3><div class="row">${[5, 7, 10].map(g => B('goal', g, g, '', press(S.goal === g))).join('')}</div>

@@ -69,7 +69,7 @@ const card=x=>`<li class="c" style="--d:${col(x.y)}"><span class="big">${x.y}</s
 const B=(a,v,t,c='',x='')=>`<button type="button" data-a="${a}" data-v="${v}" class="${c}" ${x}>${t}</button>`;
 const press=b=>`aria-pressed="${!!b}"`;
 const home=()=>{const n=pool().length,tel=S.mode==='tel'&&NET;return `<div class="hero">${vinyl(1)}<div><h1>Years ??</h1><p>Écoute la chanson et devine son année.</p></div></div>
-<h3>Comment jouer ?</h3><div class="row">${B('mode','solo','Un seul téléphone','',press(!tel))}${B('mode','tel','Chacun son téléphone','',press(tel)+(NET?'':' disabled'))}</div>
+<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3><div class="row">${B('mode','solo','Un seul téléphone','',press(!tel))}${B('mode','tel','Chacun son téléphone','',press(tel)+(NET?'':' disabled'))}</div>
 ${tel?'<p>Cet appareil joue la musique : une télé, un ordinateur, une tablette ou un téléphone sur une enceinte. Les autres scannent un code et répondent tous en même temps, avec un buzzer.</p>':`${NET===0?'<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>':''}<h3>Joueurs ou équipes</h3>${S.names.map((x,i)=>`<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${S.names.length>2?B('del',i,'×','',`aria-label="Retirer le joueur ${i+1}"`):''}</div>`).join('')}
 ${S.names.length<8?B('add','','Ajouter un joueur','','style="width:100%"'):''}`}
 <h3>Cartes à réunir pour gagner</h3><div class="row">${[5,7,10].map(g=>B('goal',g,g,'',press(S.goal===g))).join('')}</div>

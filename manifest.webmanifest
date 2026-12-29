@@ -1,0 +1,25 @@
+{
+  "name": "Years ?? et Trailer",
+  "short_name": "Years + Trailer",
+  "description": "Deux jeux de soirée : devine l'année d'une chanson ou d'une bande-annonce.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffcf1a",
+  "theme_color": "#e2301a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
