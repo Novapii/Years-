@@ -1,0 +1,94 @@
+{
+const pad = document.getElementById('pad'), $ = id => document.getElementById(id), qs = new URLSearchParams(location.search), embed = qs.has('embed');
+const KEY = embed ? 'trailer-ici' : 'trailer-manette'; if (embed) document.body.className = 'embed';
+let M = {}; try { M = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+M.id ||= Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
+const asked = (qs.get('code') || '').toUpperCase().slice(0, 4), known = asked && M.code === asked;
+if (asked) M.code = asked;
+
+let es = null, all = null, me = null, st = 'form', g = null, round = -1, err = '', shown = '', sent = '', tries = 0;
+const connect = () => {
+  es?.close(); st = 'wait'; save();
+  es = new EventSource(`api/play?code=${M.code}&id=${M.id}&n=${encodeURIComponent(M.n)}`);
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    // le serveur vient peut-être de redémarrer : l'écran rouvre la partie en quelques secondes
+    if (d.gone && all && tries < 20) { tries++; es.close(); es = null; st = 'wait'; draw(); return setTimeout(() => st === 'wait' && !es && connect(), 2000); }
+    if (d.kick) { es.close(); es = null; all = null; st = 'form'; err = 'Tu as été retiré de la partie.'; return draw(); }
+    if (d.gone || d.full) { es.close(); es = null; all = null; st = 'form'; err = d.full ? 'Cette partie est complète.' : 'Aucune partie avec ce code. Vérifie-le sur l\'écran.'; return draw(); }
+    if (d.all.phase === 'closed') { es.close(); es = null; all = null; st = 'form'; err = 'La partie est terminée.'; return draw(); }
+    all = d.all; me = d.me; st = 'in'; tries = 0; err = ''; sent = '';
+    if (!me) return; if (all.r !== round) { round = all.r; g = null; }
+    if (me.buzz && shown !== 'quiz' + me.buzz.n) navigator.vibrate?.(120);
+    draw();
+  };
+  es.onerror = () => { if (es?.readyState === 2) setTimeout(() => es?.readyState === 2 && connect(), 3000); };
+};
+const say = (t, v = '') => fetch('api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: M.code, id: M.id, t, v, r: round }) }).then(r => { if (!r.ok) connect(); }).catch(() => { sent = ''; draw(); });
+const wake = async () => { try { await navigator.wakeLock?.request('screen'); } catch (e) {} };
+
+const B = (a, v, t, c = '', x = '') => `<button type="button" data-a="${a}" data-v="${esc(v)}" class="${c}" ${x}>${t}</button>`;
+const pins = () => [...me.tl.map(x => ({ y: x.y })), { y: me.st, s: 1 }].sort((a, b) => a.y - b.y);
+const hint = () => g == null ? (all.tol ? `Trouve l'année à ${all.tol} an${all.tol > 1 ? 's' : ''} près.` : `Avant ou après ${me.tl.length ? 'tes repères' : me.st} ?`) : all.tol ? '' : 'Tu le places ' + place(g, pins().map(x => x.y)) + '.';
+const head = () => `<header><b>${esc(M.n)}</b><span>${me.b}/${all.goal} points</span></header>`;
+const tickets = () => me.tl.length ? `<h3>Mes films</h3><ul class="tl">${me.tl.map(x => `<li class="c" style="--d:${col(x.y)}"><span class="big">${x.y}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>` : '';
+
+const view = () => {
+  if (st === 'form') return ['form', `<h1 style="color:var(--laiton);font-size:40px;margin:20px 0 8px">Trailer</h1><p>Rejoins la partie affichée sur l'écran.</p>
+<form id="f"><h3>Code de la partie</h3><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 lettres" value="${esc(M.code || '')}">
+<h3>Ton prénom</h3><input id="n" maxlength="18" autocomplete="off" placeholder="Prénom ou équipe" value="${esc(M.n || '')}">${err ? `<p class="msg" role="alert">${esc(err)}</p>` : ''}
+<div class="foot" style="padding-top:18px"><button class="main">Rejoindre</button></div></form>`];
+  if (st === 'wait' || !me) return ['wait', '<p class="msg" style="margin-top:40px">Connexion à la partie...</p>'];
+  if (all.phase === 'lobby') return ['lobby', head() + `<h2 style="margin-top:28px">C'est bon, tu es dans la partie</h2><p>${all.pl.map(p => esc(p.n)).join(', ')}</p><p>Garde ton téléphone en main et regarde l'écran.</p><div class="foot">${B('start', '', 'Lancer la partie', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`];
+  if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b ); return ['end', head() + `<h2 style="margin:22px 0 12px">${esc(r[0].n)} gagne la partie</h2>${r.map(p => `<p><b>${esc(p.n)}</b> : ${p.b} point${p.b > 1 ? 's' : ''}</p>`).join('')}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
+  if (all.phase === 'reveal') {
+    const f = all.film, a = me.ans, w = me.win;
+    return ['reveal', head() + `<div class="rev" style="--d:${col(f.y)}">${f.im ? `<img src="https://image.tmdb.org/t/p/w342/${f.im}.jpg" alt="">` : ''}<div><div class="big">${f.y}</div><h2>${esc(f.t)}</h2></div></div>
+<div class="res ${w ? 'win' : ''}" role="status">${me.title ? `Titre trouvé : +${all.gain} points` : all.title ? `${esc(all.title)} a trouvé le titre` : me.exact ? `Année exacte : +${all.pile} points` : w ? 'Bien placé : +1 point' : a == null ? 'Tu n\'as pas répondu' : `Raté, tu avais dit ${a}`}</div>${tickets()}<div class="foot">${B('next', '', all.pl.some(p => p.b >= all.goal) ? 'Voir le gagnant' : 'Film suivant', 'main')}</div>`];
+  }
+  if (me.buzz) return ['quiz' + me.buzz.n, head() + `<h2 style="margin:22px 0 12px">${me.buzz.hand ? 'À toi ! Quel est ce film ?' : 'Quel est ce film ?'}</h2><div class="clock" style="animation-duration:${me.buzz.sec}s"></div>
+<form id="t" class="quiz"><input id="title" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" autofocus aria-label="Titre du film" placeholder="Écris le titre"><p id="vague" role="status" hidden>Tu y es presque : lequel exactement ? Écris le titre complet.</p><button class="main">Valider le titre</button></form>${B('pass', '', 'Je ne sais pas', 'plain')}`];
+  if (all.buzz) return ['block', head() + `<div class="stopped"><h2>${esc(all.buzz)} cherche le titre</h2><p>Le jeu est bloqué en attendant sa réponse.</p></div>`];
+  const off = !all.go ? 'Attends la vidéo' : me.out ? 'Raté pour ce film' : sent === 'buzz' ? '...' : '';
+  const bz = `<button type="button" id="buzz" ${off ? 'disabled' : ''} aria-label="${off || 'Buzzer pour donner le titre'}">${off || 'Buzz'}</button>`;
+  const vid = all.off && !all.buzz ? `<div class="row">${B('again', '', 'Revoir', 'small')}${all.more ? B('more', '', 'Voir la suite', 'small') : ''}</div>` : '';
+  if (me.ans != null) return ['done', head() + bz + `<div class="res">Tu as dit ${me.ans}</div>${friseHTML(all.lo, all.hi, pins(), [[me.ans, String(me.ans)]], null)}<p id="hint">On attend ${esc(all.pl.filter(p => p.on && !p.ok).map(p => p.n).join(', ')) || 'la réponse'}...</p>${vid}<div class="foot">${B('undo', '', 'Changer ma réponse', 'plain')}</div>`];
+  return ['play', head() + bz + `<div class="yr">${B('step', -1, '−', '', 'aria-label="Un an de moins"')}<div class="big year" id="big" aria-live="polite">${g ?? '????'}</div>${B('step', 1, '+', '', 'aria-label="Un an de plus"')}</div>
+${friseHTML(all.lo, all.hi, pins(), [], g ?? me.st)}<p id="hint">${hint()}</p>${vid}<div class="foot">${B('ans', '', 'Valider mon année', 'main', g == null || sent ? 'disabled' : '')}</div>`];
+};
+let html = '', drag = 0;
+const draw = () => {
+  if (drag && all?.phase === 'round' && me && !me.buzz && !all.buzz && me.ans == null) return; // ne pas arracher le curseur pendant qu'on le déplace
+  const [k, h] = view();
+  // on ne touche pas au champ pendant que le joueur écrit
+  if (k === shown && k.startsWith('quiz')) { const v = $('vague'); if (v) v.hidden = !me.buzz.vague; const b = pad.querySelector('#t button'); if (b) b.disabled = !!sent; if (me.buzz.vague && !sent) $('title').focus(); return; }
+  if (h === html && k === shown) return; const y = scrollY, a = document.activeElement?.dataset?.a, v = document.activeElement?.dataset?.v; html = h;
+  pad.innerHTML = h; if (k === shown) { scrollTo(0, y); if (a) pad.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0); if (k !== shown && k.startsWith('quiz')) $('title').focus(); shown = k;
+};
+const A = {
+  start() { say('start'); }, next() { say('next'); }, again() { say('again'); }, more() { say('more'); }, undo() { g = typeof me.ans === 'number' ? me.ans : null; say('undo'); },
+  bye() { say('bye'); es?.close(); es = null; all = null; st = 'form'; err = ''; draw(); },
+  step(v) { g = Math.max(all.lo, Math.min(all.hi, (g ?? me.st) + +v)); draw(); },
+  ans() { sent = 'ans'; say('ans', g); draw(); }, pass() { say('pass'); }
+};
+// le buzz part dès que le doigt touche, sans attendre qu'il se relève
+pad.addEventListener('pointerdown', e => { const b = e.target.closest('#buzz'); if (b && !b.disabled && !sent) { navigator.vibrate?.(60); sent = 'buzz'; say('buzz'); setTimeout(() => { if (sent === 'buzz') { sent = ''; draw(); } }, 1500); } if (e.target.id === 'yr') drag = 1; });
+for (const t of ['pointerup', 'pointercancel', 'touchend']) addEventListener(t, () => { if (drag) { drag = 0; setTimeout(draw, 0); } });
+pad.addEventListener('keydown', e => { if (e.target.id === 'buzz' && !e.target.disabled && !e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sent = 'buzz'; say('buzz'); } });
+pad.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+pad.addEventListener('input', e => { if (e.target.id === 'yr') { g = +e.target.value; $('big').textContent = g; $('hint').textContent = hint(); pad.querySelector('[data-a=ans]').disabled = false; html = ''; } });
+pad.addEventListener('change', e => { if (e.target.id === 'yr') { drag = 0; draw(); } });
+pad.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+pad.addEventListener('submit', e => {
+  e.preventDefault(); if (e.target.id === 't') { const v = $('title').value.trim(); if (v && !sent) { sent = 'title'; say('title', v); draw(); } return; }
+  M.code = $('code').value.trim().toUpperCase(); M.n = $('n').value.trim();
+  if (!/^[A-Z]{4}$/.test(M.code)) { err = 'Le code a 4 lettres. Il est affiché sur l\'écran.'; return draw(); }
+  if (!M.n) { err = 'Écris ton prénom pour rejoindre.'; return draw(); }
+  err = ''; wake(); connect(); draw();
+});
+// au retour sur la page (téléphone déverrouillé), on se reconnecte tout de suite
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st !== 'form') { wake(); connect(); } });
+if (known && M.n) connect();
+draw();
+}
