@@ -5,7 +5,7 @@ Deux jeux de soirée sur le même site, dans l'esprit de Hitster. À l'ouverture
 - **Years ??** : on écoute un extrait sans voir le titre et on devine l'année de la chanson. Plus de 3 200 chansons, extraits Deezer.
 - **Trailer** : une bande-annonce se lance sans son titre et on devine l'année du film. 2 176 films, vidéos YouTube.
 
-Les deux se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
+Les deux se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer. Le plus proche de la bonne année gagne 1 point (2 si elle est exacte), le titre trouvé en rapporte 3. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
 
 ## Mettre en ligne
 
@@ -20,6 +20,7 @@ En local : `node server.js`, puis http://localhost:3000
 - `index.html` : le choix du jeu
 - `years/` et `trailer/` : un dossier par jeu. `jeu.js` est l'écran, `manette.js` le téléphone avec le buzzer
 - `server.js` : sert les deux jeux et relie l'écran aux téléphones, sans dépendance
+- `titres.js` : vérifie les titres écrits au buzzer, avec tolérance
 - `qr.js` : QR code ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT)
 - polices : Bowlby One, Bungee et Instrument Sans (licence OFL)
 

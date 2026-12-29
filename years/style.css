@@ -77,3 +77,6 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 
 .other{float:right;color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;margin:-4px 0 0 12px;text-underline-offset:3px}
 .other+h3{line-height:34px}
+#t p{margin:0;font-weight:700}#t input{min-height:60px;font-size:20px}#t .main{background:var(--btn);color:var(--btnink);min-height:56px}
+.stopped{margin:auto 0;text-align:center}.stopped h2{font-size:28px}
+.said{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:8px}.said button{flex:none}

@@ -21,7 +21,7 @@ const connect = () => {
     if (d.all.phase === 'closed') { es.close(); es = null; all = null; st = 'form'; err = 'La partie est terminée.'; return draw(); }
     all = d.all; me = d.me; st = 'in'; tries = 0; err = ''; sent = '';
     if (!me) return; if (all.r !== round) { round = all.r; g = null; }
-    if (me.buzz && shown !== 'quiz') navigator.vibrate?.(120);
+    if (me.buzz && shown !== 'quiz' + me.buzz.n) navigator.vibrate?.(120);
     draw();
   };
   es.onerror = () => { if (es?.readyState === 2) setTimeout(() => es?.readyState === 2 && connect(), 3000); };
@@ -30,10 +30,8 @@ const say = (t, v = '') => fetch('api/send', { method: 'POST', headers: { 'Conte
 const wake = async () => { try { await navigator.wakeLock?.request('screen'); } catch (e) {} };
 
 const B = (a, v, t, c = '', x = '') => `<button type="button" data-a="${a}" data-v="${esc(v)}" class="${c}" ${x}>${t}</button>`;
-const pins = () => [...me.tl.map(x => ({ y: x.y })), { y: me.st, s: 1 }].sort((a, b) => a.y - b.y);
-const hint = () => g == null ? (all.tol ? `Trouve l'année à ${all.tol} an${all.tol > 1 ? 's' : ''} près.` : `Avant ou après ${me.tl.length ? 'tes repères' : me.st} ?`) : all.tol ? '' : 'Tu la places ' + place(g, pins().map(x => x.y)) + '.';
-const head = () => `<header><b>${esc(M.n)}</b><span>${me.tl.length}/${all.goal} cartes, ${jet(me.j)}</span></header>`;
-const tickets = () => me.tl.length ? `<h3>Mes cartes</h3><ul class="tl">${me.tl.map(x => `<li class="c" style="--d:${col(x.y)}"><span class="big">${x.y}</span><span><b>${esc(x.t)}</b>${esc(x.a)}</span></li>`).join('')}</ul>` : '';
+const head = () => `<header><b>${esc(M.n)}</b><span>${me.b}/${all.goal} points</span></header>`;
+const tickets = () => me.tl.length ? `<h3>Mes chansons</h3><ul class="tl">${me.tl.map(x => `<li class="c" style="--d:${col(x.y)}"><span class="big">${x.y}</span><span><b>${esc(x.t)}</b>${esc(x.a)}</span></li>`).join('')}</ul>` : '';
 
 const view = () => {
   if (st === 'form') return ['form', `<h1 style="margin:20px 0 8px">Years ??</h1><p>Rejoins la partie affichée sur l'écran.</p>
@@ -42,41 +40,47 @@ const view = () => {
 <div class="foot" style="padding-top:18px"><button class="main">Rejoindre</button></div></form>`];
   if (st === 'wait' || !me) return ['wait', '<p class="msg" style="margin-top:40px">Connexion à la partie...</p>'];
   if (all.phase === 'lobby') return ['lobby', head() + `<h2 style="margin-top:28px">C'est bon, tu es dans la partie</h2><p>${all.pl.map(p => esc(p.n)).join(', ')}</p><p>Garde ton téléphone en main et écoute la musique.</p><div class="foot">${B('start', '', 'Lancer la partie', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`];
-  if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b || b.j - a.j); return ['end', head() + `<h2 style="margin:22px 0 12px">${esc(r[0].n)} gagne la partie</h2>${r.map(p => `<p><b>${esc(p.n)}</b> : ${p.b} carte${p.b > 1 ? 's' : ''}, ${jet(p.j)}</p>`).join('')}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
+  if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b); return ['end', head() + `<h2 style="margin:22px 0 12px">${esc(r[0].n)} gagne la partie</h2>${r.map(p => `<p><b>${esc(p.n)}</b> : ${p.b} point${p.b > 1 ? 's' : ''}</p>`).join('')}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
   if (all.phase === 'reveal') {
     const f = all.song, a = me.ans, w = me.win;
     return ['reveal', head() + `<div class="rev" style="--d:${col(f.y)}"><div class="big">${f.y}</div><h2>${esc(f.t)}</h2><p>${esc(f.a)}</p></div>
-<div class="res ${w ? 'win' : ''}" role="status">${a === 'buy' ? 'Carte achetée' : me.exact ? 'Année exacte ! Carte et 1 jeton' : w ? 'Bien placée, carte gagnée !' : a == null ? 'Tu n\'as pas répondu' : `Raté, tu avais dit ${a}`}${me.title ? '<br>Titre trouvé : +1 jeton' : ''}</div>${tickets()}<div class="foot">${B('next', '', all.pl.some(p => p.b >= all.goal) ? 'Voir le gagnant' : 'Chanson suivante', 'main')}</div>`];
+<div class="res ${w ? 'win' : ''}" role="status">${me.title ? `Titre trouvé : +${all.gain} points` : all.title ? `${esc(all.title)} a trouvé le titre` : me.exact ? `Année exacte : +${all.pile} points` : a == null ? 'Tu n\'as pas répondu' : `${a}, ${ecart(a, f.y)}<br>${w ? 'Le plus proche : +1 point' : `Plus proche : ${esc(all.pl.filter(p => p.win).map(p => p.n).join(', '))}`}`}</div>${tickets()}<div class="foot">${B('next', '', all.pl.some(p => p.b >= all.goal) ? 'Voir le gagnant' : 'Chanson suivante', 'main')}</div>`];
   }
-  if (me.buzz) return ['quiz', head() + `<h2 style="margin:22px 0 12px">Quelle est cette chanson ?</h2><div class="clock"></div><div class="quiz">${me.buzz.map((x, i) => B('title', i, `${esc(x.t)}<small>${esc(x.a)}</small>`, '', sent ? 'disabled' : '')).join('')}</div>`];
-  const off = !all.go ? 'Attends la musique' : all.title != null ? (me.title ? 'Titre trouvé !' : 'Déjà trouvée') : me.out ? 'Raté pour cette chanson' : all.buzz ? `${esc(all.buzz)} a buzzé` : sent === 'buzz' ? '...' : '';
+  if (me.buzz) return ['quiz' + me.buzz.n, head() + `<h2 style="margin:22px 0 12px">${me.buzz.hand ? 'À toi ! Quelle est cette chanson ?' : 'Quelle est cette chanson ?'}</h2><div class="clock" style="animation-duration:${me.buzz.sec}s"></div>
+<form id="t" class="quiz"><input id="title" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" autofocus aria-label="Titre de la chanson" placeholder="Écris le titre"><p id="vague" role="status" hidden>Tu y es presque : laquelle exactement ? Écris le titre complet.</p><button class="main">Valider le titre</button></form>${B('pass', '', 'Je ne sais pas', 'plain')}`];
+  if (all.buzz) return ['block', head() + `<div class="stopped"><h2>${esc(all.buzz)} cherche le titre</h2><p>Le jeu est bloqué en attendant sa réponse.</p></div>`];
+  const off = !all.go ? 'Attends la musique' : me.out ? 'Raté pour cette chanson' : sent === 'buzz' ? '...' : '';
   const bz = `<button type="button" id="buzz" ${off ? 'disabled' : ''} aria-label="${off || 'Buzzer pour donner le titre'}">${off || 'Buzz'}</button>`;
   const vid = all.off && !all.buzz ? `<div class="row">${B('again', '', 'Réécouter', 'small')}</div>` : '';
-  if (me.ans != null) return ['done', head() + bz + `<div class="res">${me.ans === 'buy' ? 'Tu achètes cette carte' : `Tu as dit ${me.ans}`}</div>${friseHTML(all.lo, all.hi, pins(), me.ans === 'buy' ? [] : [[me.ans, String(me.ans)]], null)}<p id="hint">On attend ${esc(all.pl.filter(p => p.on && !p.ok).map(p => p.n).join(', ')) || 'la réponse'}...</p>${vid}<div class="foot">${B('undo', '', 'Changer ma réponse', 'plain')}</div>`];
+  if (me.ans != null) return ['done', head() + bz + `<div class="res">Tu as dit ${me.ans}</div>${friseHTML(all.lo, all.hi, [], [[me.ans, String(me.ans)]], null)}<p id="hint">On attend ${esc(all.pl.filter(p => p.on && !p.ok).map(p => p.n).join(', ')) || 'la réponse'}...</p>${vid}<div class="foot">${B('undo', '', 'Changer ma réponse', 'plain')}</div>`];
   return ['play', head() + bz + `<div class="yr">${B('step', -1, '−', '', 'aria-label="Un an de moins"')}<div class="big year" id="big" aria-live="polite">${g ?? '????'}</div>${B('step', 1, '+', '', 'aria-label="Un an de plus"')}</div>
-${friseHTML(all.lo, all.hi, pins(), [], g ?? me.st)}<p id="hint">${hint()}</p>${vid}<div class="foot">${me.j >= 3 ? B('buy', '', 'Acheter cette carte (3 jetons)', 'small') : ''}${B('ans', '', 'Valider mon année', 'main', g == null || sent ? 'disabled' : '')}</div>`];
+${friseHTML(all.lo, all.hi, [], [], g ?? 1990)}<p id="hint">Le plus proche de la bonne année gagne.</p>${vid}<div class="foot">${B('ans', '', 'Valider mon année', 'main', g == null || sent ? 'disabled' : '')}</div>`];
 };
 let html = '', drag = 0;
 const draw = () => {
-  if (drag && all?.phase === 'round' && me && !me.buzz && me.ans == null) return; // ne pas arracher le curseur pendant qu'on le déplace
-  const [k, h] = view(); if (h === html) return; const y = scrollY, a = document.activeElement?.dataset?.a, v = document.activeElement?.dataset?.v; html = h;
-  pad.innerHTML = h; if (k === shown) { scrollTo(0, y); if (a) pad.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0); shown = k;
+  if (drag && all?.phase === 'round' && me && !me.buzz && !all.buzz && me.ans == null) return; // ne pas arracher le curseur pendant qu'on le déplace
+  const [k, h] = view();
+  // on ne touche pas au champ pendant que le joueur écrit
+  if (k === shown && k.startsWith('quiz')) { const v = $('vague'); if (v) v.hidden = !me.buzz.vague; const b = pad.querySelector('#t button'); if (b) b.disabled = !!sent; if (me.buzz.vague && !sent) $('title').focus(); return; }
+  if (h === html && k === shown) return; const y = scrollY, a = document.activeElement?.dataset?.a, v = document.activeElement?.dataset?.v; html = h;
+  pad.innerHTML = h; if (k === shown) { scrollTo(0, y); if (a) pad.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0); if (k !== shown && k.startsWith('quiz')) $('title').focus(); shown = k;
 };
 const A = {
   start() { say('start'); }, next() { say('next'); }, again() { say('again'); }, undo() { g = typeof me.ans === 'number' ? me.ans : null; say('undo'); },
   bye() { say('bye'); es?.close(); es = null; all = null; st = 'form'; err = ''; draw(); },
-  step(v) { g = Math.max(all.lo, Math.min(all.hi, (g ?? me.st) + +v)); draw(); },
-  ans() { sent = 'ans'; say('ans', g); draw(); }, buy() { say('buy'); }, title(v) { sent = 'title'; say('title', +v); draw(); }
+  step(v) { g = Math.max(all.lo, Math.min(all.hi, (g ?? 1990) + +v)); draw(); },
+  ans() { sent = 'ans'; say('ans', g); draw(); }, pass() { say('pass'); }
 };
 // le buzz part dès que le doigt touche, sans attendre qu'il se relève
 pad.addEventListener('pointerdown', e => { const b = e.target.closest('#buzz'); if (b && !b.disabled && !sent) { navigator.vibrate?.(60); sent = 'buzz'; say('buzz'); setTimeout(() => { if (sent === 'buzz') { sent = ''; draw(); } }, 1500); } if (e.target.id === 'yr') drag = 1; });
 for (const t of ['pointerup', 'pointercancel', 'touchend']) addEventListener(t, () => { if (drag) { drag = 0; setTimeout(draw, 0); } });
 pad.addEventListener('keydown', e => { if (e.target.id === 'buzz' && !e.target.disabled && !e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sent = 'buzz'; say('buzz'); } });
 pad.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
-pad.addEventListener('input', e => { if (e.target.id === 'yr') { g = +e.target.value; $('big').textContent = g; $('hint').textContent = hint(); pad.querySelector('[data-a=ans]').disabled = false; html = ''; } });
+pad.addEventListener('input', e => { if (e.target.id === 'yr') { g = +e.target.value; $('big').textContent = g; pad.querySelector('[data-a=ans]').disabled = false; html = ''; } });
 pad.addEventListener('change', e => { if (e.target.id === 'yr') { drag = 0; draw(); } });
 pad.addEventListener('submit', e => {
-  e.preventDefault(); M.code = $('code').value.trim().toUpperCase(); M.n = $('n').value.trim();
+  e.preventDefault(); if (e.target.id === 't') { const v = $('title').value.trim(); if (v && !sent) { sent = 'title'; say('title', v); draw(); } return; }
+  M.code = $('code').value.trim().toUpperCase(); M.n = $('n').value.trim();
   if (!/^[A-Z]{4}$/.test(M.code)) { err = 'Le code a 4 lettres. Il est affiché sur l\'écran.'; return draw(); }
   if (!M.n) { err = 'Écris ton prénom pour rejoindre.'; return draw(); }
   err = ''; wake(); connect(); draw();
