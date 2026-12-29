@@ -1,6 +1,6 @@
 @font-face{font-family:"Bowlby One";src:url(../bowlby.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(../trailer/instrument-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#a8e6d3,#10302f);--ink:light-dark(#14323a,#e4fff6);--card:light-dark(#f7fffb,#1f4a49);--red:light-dark(#c21f55,#ff7d9d);--soft:light-dark(#84d3bb,#173f3e);--btn:light-dark(#14323a,#ffd166);--btnink:light-dark(#fff,#14323a)}
+:root{color-scheme:light dark;--bg:light-dark(#dccfff,#1c1036);--ink:light-dark(#2a1259,#f1eaff);--card:light-dark(#fbf9ff,#36215f);--red:light-dark(#6a2be0,#ff9a3d);--soft:light-dark(#c3b0f7,#2a1850);--btn:light-dark(#2a1259,#ff9a3d);--btnink:light-dark(#fff,#1f0f2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -69,8 +69,8 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 .pad .foot{margin-top:auto;padding-top:10px;display:grid;gap:8px}
 #hint{font-weight:800;text-align:center;min-height:24px}
 /* le buzzer est un petit vinyle */
-#buzz{width:min(48vw,200px,30dvh);aspect-ratio:1;border-radius:50%;margin:14px auto 18px;font:400 clamp(20px,6.4vw,28px)/1 "Bowlby One",Impact,sans-serif;color:#fff;background:radial-gradient(circle,#e2301a 0 57%,#1b0d26 58% 64%,#4a3159 65%,#1b0d26 66% 74%,#4a3159 75%,#1b0d26 76%);box-shadow:0 9px 0 light-dark(#5fae97,#0e0515);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0;transition:transform .06s,box-shadow .06s}
-#buzz:active:not(:disabled){transform:translateY(7px);box-shadow:0 2px 0 light-dark(#5fae97,#0e0515)}
+#buzz{width:min(48vw,200px,30dvh);aspect-ratio:1;border-radius:50%;margin:14px auto 18px;font:400 clamp(20px,6.4vw,28px)/1 "Bowlby One",Impact,sans-serif;color:#fff;background:radial-gradient(circle,#6a2be0 0 60%,#fff 61% 66%,#ff8a1f 67%);box-shadow:0 9px 0 light-dark(#a88fe8,#0e0515);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0;transition:transform .06s,box-shadow .06s}
+#buzz:active:not(:disabled){transform:translateY(7px);box-shadow:0 2px 0 light-dark(#a88fe8,#0e0515)}
 #buzz:disabled{opacity:1;background:var(--soft);color:var(--ink);box-shadow:none;font:800 17px/1.2 Figtree,system-ui,sans-serif;padding:20px}
 .quiz{display:grid;gap:10px;margin-top:12px}.quiz button{min-height:70px;font-size:18px;display:block;line-height:1.25}.quiz small{display:block;font-size:15px;font-weight:600}
 .clock{height:8px;border-radius:4px;background:var(--red);transform-origin:0 0;animation:clock 12s linear both}@keyframes clock{to{transform:scaleX(0)}}
@@ -82,10 +82,10 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 #t p{margin:0;font-weight:700}#t input{min-height:60px;font-size:20px}#t .main{background:var(--btn);color:var(--btnink);min-height:56px}
 .stopped{margin:auto 0;text-align:center}.stopped h2{font-size:28px}
 .said{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:8px}.said button{flex:none}
-.hero h1{font-size:40px}.hero svg{right:-34px;top:14px;width:200px}
-.flames path{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}.flames path:nth-child(even){animation-delay:-.8s}@keyframes fl{to{transform:scale(.82,1.12)}}
+.hero h1{font-size:40px}.hero{background:#6a2be0}.hero svg{right:-26px;top:28px;width:200px}
 .sheet{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;display:grid;gap:12px}.sheet h2{font-size:22px}.sheet p{margin:0}
 .clues{margin:0;padding-left:1.35em;font-size:20px;font-weight:600;line-height:1.35}.clues li{margin:6px 0}.clues li::marker{color:var(--red);font-weight:800}
 .nom{font:400 28px/1.1 "Bowlby One",Impact,sans-serif;color:var(--red);overflow-wrap:anywhere}
 .clues.mini{font-size:16px;margin-top:10px}.clues.mini li{margin:2px 0}.nom.mini{font-size:20px;margin:6px 0 0}
 .tel .clues{font-size:clamp(20px,3.4vw,34px)}.tel .sheet h2{font-size:clamp(22px,3.4vw,36px)}
+::placeholder{color:light-dark(#6d5a97,#b9a6e6);opacity:1}
