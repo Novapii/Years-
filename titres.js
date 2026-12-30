@@ -11,7 +11,7 @@ const Titres = (() => {
   const full = f => [f.t, f.vo].filter(Boolean).map(key);
   const sub = f => [f.t, f.vo].filter(Boolean).flatMap(t => t.split(/\s*:\s+|\s+-\s+/).slice(1)).map(key).filter(k => k.replace(/ /g, '').length > 4);
   const starts = (t, g) => t.startsWith(g + ' ');
-  return (guess, film, all) => {
+  const juge = (guess, film, all) => {
     const g = key(guess || ''); if (!g) return 0; const mine = full(film);
     if (mine.includes(g)) return 1;
     const others = all.filter(f => !full(f).some(t => mine.includes(t)));
@@ -26,5 +26,7 @@ const Titres = (() => {
     if (mine.some(t => loose(t) && nums(t) === nums(g) && size >= t.replace(/ /g, '').length * .65) && !others.some(f => full(f).some(loose))) return 1;
     return 0;
   };
+  juge.outils = { words, like };
+  return juge;
 })();
 if (typeof module !== 'undefined') module.exports = Titres;

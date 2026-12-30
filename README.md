@@ -7,7 +7,7 @@ Quatre jeux de soirée sur le même site, dans l'esprit de Hitster. À l'ouvertu
 - **Pilote** (`series/`) : l'année de la première saison d'une série, d'après sa bande-annonce. 833 séries, vidéos YouTube.
 - **Guess My Age** (`age/`) : l'âge d'une personnalité, d'après des indices.
 
-Tous se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer, avec les mêmes règles. Le plus proche de la bonne année gagne 1 point (2 si elle est exacte), le titre (ou le nom) trouvé en rapporte 3. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
+Tous se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer, avec les mêmes règles. Le plus proche de la bonne année gagne 1 point (2 si elle est exacte), le titre (ou le nom) trouvé en rapporte 3. Dans Years ??, l'artiste seul compte aussi. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
 
 ## Mettre en ligne
 
@@ -24,6 +24,7 @@ En local : `node server.js`, puis http://localhost:3000
 - `server.js` : sert les quatre jeux et relie l'écran aux téléphones, sans dépendance
 - `ui.js`, `ui.css` : éléments communs aux quatre jeux (choix du mode, réglages, classement, podium, confettis)
 - `titres.js` : vérifie les titres écrits au buzzer, avec tolérance
+- `years/artistes.js` : accepte aussi l'artiste dans Years ??
 - `qr.js` : QR code ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT)
 - polices : Bowlby One, Bungee, Figtree et Instrument Sans (licence OFL)
 
