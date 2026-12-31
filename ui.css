@@ -26,3 +26,8 @@
 .hero h1{white-space:normal}
 /* télé ou ordinateur : on lit de loin */
 @media (min-width:1000px){.tel main{zoom:1.25}}
+
+.compte{position:fixed;z-index:30;top:calc(6px + env(safe-area-inset-top,0px));left:50%;margin-left:-29px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--u-fort);color:var(--u-fort-t);border:4px solid #fff;font:400 28px/1 var(--u-titre);box-shadow:0 3px 0 #0005}
+.tel .compte{left:auto;margin:0;right:max(12px,2vw);top:max(12px,2vw);width:clamp(64px,10vw,132px);height:clamp(64px,10vw,132px);font-size:clamp(30px,5vw,66px)}
+.compte{background:#fff;color:#1b0d26;border-color:var(--u-fort)}
+body:not(.tel) .compte{top:calc(2px + env(safe-area-inset-top,0px));width:46px;height:46px;margin-left:-23px;font-size:22px}

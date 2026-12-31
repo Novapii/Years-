@@ -35,7 +35,7 @@ const nextFilm = () => { S.g = S.bonus = null; S.gs = {}; S.rev = S.quit = 0; S.
 
 // ---- règles
 // points : 1 pour l'année la plus proche, PILE si elle est exacte, TITRE si le titre est trouvé ; p.x = points en plus de ceux des films gagnés
-const PILE = 2, TITRE = 3, DELAI = 30, MILIEU = 1990, pts = p => p.tl.length + (p.x || 0);
+const PILE = 2, CHRONO = 5, TITRE = 3, DELAI = 30, MILIEU = 1990, pts = p => p.tl.length + (p.x || 0);
 const lo = () => Math.min(1930, ...[...FILMS.values()].map(x => x.y));
 const tl = p => p.tl.map(k => FILMS.get(k)).filter(Boolean).sort((a, b) => a.y - b.y);
 // un seul téléphone : points du joueur i pour ce film ; un titre trouvé l'emporte sur les années
@@ -132,7 +132,7 @@ ${reglagesHTML(`${S.goal} points, ${S.big ? 'grands films' : 'tous les films'}${
 <h3>Langue des bandes-annonces</h3><div class="row">${[['fr', "Français d'abord"], ['vo', "Version originale d'abord"]].map(([v, t]) => B('lang', v, t, '', press(S.lang === v))).join('')}</div>
 <h3>Décennies</h3><div class="row">${DEC.map((d, i) => B('dec', i, d[0], '', press(S.dec[i]))).join('')}</div>`)}
 <details><summary>Règles du jeu</summary><ul><li>Le rideau s'ouvre sur 30 secondes de bande-annonce, sans le titre. Vous pouvez la revoir ou regarder la suite.</li><li>Chacun choisit une année à son tour, puis passe le téléphone. Les réponses restent cachées jusqu'à la fin.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Celui qui dit le titre du film avant la réponse gagne ${TITRE} points, et l'année ne compte plus.</li><li>Le premier au nombre de points choisi gagne.</li><li>L'année retenue est celle de la première sortie du film dans le monde.</li></ul></details>
-<details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde regarde la même bande-annonce et choisit une année sur son téléphone, en même temps.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Tu connais le titre ? Buzze : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'année.</li><li>Raté, tu ne peux plus donner le titre de ce film. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Titre français ou original, les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
+<details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde regarde la même bande-annonce et choisit une année sur son téléphone, en même temps.</li><li>Dès qu'un joueur valide, les autres ont ${CHRONO} secondes pour répondre. À zéro, l'année réglée sur leur téléphone est envoyée automatiquement.</li><li>Le plus proche de la bonne année gagne 1 point, ou ${PILE} si elle est exacte. À égalité, chacun marque.</li><li>Tu connais le titre ? Buzze : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'année.</li><li>Raté, tu ne peux plus donner le titre de ce film. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Titre français ou original, les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
 <details ${S.own ? 'open' : ''}><summary>Ajouter mes films</summary><p>Un par ligne : titre ; année ; lien YouTube de la bande-annonce.</p><textarea id="own" rows="4" placeholder="Titre ; 1998 ; https://youtu.be/...">${esc(S.own)}</textarea><p class="small" id="ownc">${ownc()}</p></details>
 <p class="small">Bandes-annonces lues sur YouTube. Données et affiches : TMDB. Ce jeu utilise TMDB mais n'est ni approuvé ni certifié par TMDB.</p>
 <div class="act">${B(tel ? 'create' : 'start', '', tel ? 'Ouvrir la partie' : 'Lancer la partie', 'main', n < 30 ? 'disabled' : '')}<span class="small" style="text-align:center">${n < 30 ? `${n} films : il en faut au moins 30, ajoute une décennie.` : `${n} films en jeu`}</span></div>`;
@@ -210,7 +210,7 @@ const heard = m => {
   // un buzz bloque tout le reste
   if (r.buzz && m.t !== 'title' && m.t !== 'pass') return;
   if (m.t === 'ans' && r.ans[p.id] == null && Number.isInteger(m.v) && m.v >= lo() && m.v <= thisYear) { r.ans[p.id] = m.v; render(); check(); }
-  else if (m.t === 'undo' && r.ans[p.id] != null) { delete r.ans[p.id]; clearTimeout(endT); render(); }
+  else if (m.t === 'undo' && r.ans[p.id] != null) { delete r.ans[p.id]; render();check(); }
   else if (m.t === 'buzz') buzz(p);
   else if (m.t === 'title' && r.buzz === p.id) title(p, m.v);
   else if (m.t === 'pass' && r.buzz === p.id) title(p, null);
@@ -222,7 +222,7 @@ const ask = (p, hand) => { const r = S.r; r.buzz = p.id; r.hand = hand; r.vague 
 const buzz = p => {
   const r = S.r; if (!r.go || r.buzz || r.out.includes(p.id)) return;
   r.resume = P.st === 'on' || P.st === 'load';
-  clearTimeout(endT); if (r.resume) { clearTimeout(late); yt.pauseVideo(); if (P.st === 'load') P.st = 'off'; }
+  clearTimeout(endT);r.fin=0; if (r.resume) { clearTimeout(late); yt.pauseVideo(); if (P.st === 'load') P.st = 'off'; }
   beep(620, .28); ask(p, 0); render();
 };
 const unbuzz = () => { const r = S.r; clearTimeout(buzzT); r.buzz = null; r.hand = 0; if (r.resume && ytOK && P.at < P.to) play(); r.resume = 0; };
@@ -239,8 +239,17 @@ const title = (p, v) => {
 };
 // titre refusé à tort : on peut le compter après coup
 const grant = id => { const r = S.r, p = S.pl.find(o => o.id === id); if (!S.rev || !p || !r.wrong.some(w => w.id === id)) return; r.wrong = r.wrong.filter(w => w.id !== id); if (!r.win[id]) p.tl.push(S.cur); p.x = (p.x || 0) + TITRE - (r.exact[id] ? PILE : 1); r.win[id] = 1; r.given = [...(r.given || []), id]; render(); };
-// tout le monde a répondu : on laisse 3 secondes pour un dernier buzz
-const check = () => { clearTimeout(endT); if (S.s !== 'tel' || S.rev || S.r.buzz) return; const l = S.pl.filter(p => p.on); if (l.length && l.every(p => S.r.ans[p.id] != null)) endT = setTimeout(() => doReveal(), 3000); };
+// dès qu'un joueur valide, les autres ont CHRONO secondes ; quand tous ont répondu, on laisse 3 secondes pour un dernier buzz
+// un buzz arrête le compte à rebours, qui repart ensuite du début
+const check = () => {
+  clearTimeout(endT); const r = S.r; if (S.s !== 'tel' || S.rev || !r) return montreCompte(); if (r.buzz) { r.fin = 0; return montreCompte(); }
+  const l = S.pl.filter(p => p.on), a = p => r.ans[p.id] != null, tous = l.length > 0 && l.every(a), t = Date.now();
+  if (!S.pl.some(a)) r.fin = 0; else { r.fin ||= t + CHRONO * 1000; if (tous) r.fin = Math.min(r.fin, t + 3000); }
+  // un court délai en plus pour recevoir la réponse envoyée par les téléphones à la dernière seconde
+  if (r.fin) endT = setTimeout(() => doReveal(), Math.max(0, r.fin - t) + (tous ? 0 : 900));
+  montreCompte(); push();
+};
+const montreCompte = () => compte(S.s === 'tel' && !S.rev && !S.r?.buzz && S.r?.fin > Date.now() ? S.r.fin : 0);
 const doReveal = garde => {
   if (S.s !== 'tel' || S.rev) return; const r = S.r, y = film().y;r.avant=Object.fromEntries(S.pl.map(p=>[p.id,[p.tl.length,p.x||0]])); clearTimeout(endT); clearTimeout(buzzT); r.buzz = null;
   if (r.title) { const p = S.pl.find(o => o.id === r.title); if (p) { r.win[p.id] = 1; p.x = (p.x || 0) + TITRE - 1; } }
@@ -257,7 +266,7 @@ const push = () => {
   if (!S.room || queued) return; queued = 1;
   setTimeout(() => {
     queued = 0; if (!S.room) return; const r = S.r, tel = S.s === 'tel', x = tel && S.rev ? film() : null, b = r?.buzz && S.pl.find(p => p.id === r.buzz);
-    const all = { phase: S.s === 'tel' ? (S.rev ? 'reveal' : 'round') : S.s, r: S.n, goal: S.goal, gain: TITRE, pile: PILE, lo: lo(), hi: thisYear, go: r?.go ? 1 : 0, off: P.st === 'off' ? 1 : 0, more: P.to < P.max - 1 ? 1 : 0, buzz: b ? b.n : null, title: r?.title ? S.pl.find(p => p.id === r.title)?.n || '' : null,
+    const all = { reste:S.s==='tel'&&!S.rev&&!r?.buzz&&r?.fin?Math.max(0,r.fin-Date.now()):0,phase: S.s === 'tel' ? (S.rev ? 'reveal' : 'round') : S.s, r: S.n, goal: S.goal, gain: TITRE, pile: PILE, lo: lo(), hi: thisYear, go: r?.go ? 1 : 0, off: P.st === 'off' ? 1 : 0, more: P.to < P.max - 1 ? 1 : 0, buzz: b ? b.n : null, title: r?.title ? S.pl.find(p => p.id === r.title)?.n || '' : null,
       pl: S.pl.map(p => ({ n: p.n, b: pts(p), on: p.on, ok: tel && r.ans[p.id] != null ? 1 : 0, win: r?.win[p.id] ? 1 : 0, ...(tel && S.rev ? { g: r.ans[p.id] ?? null, plus: gain(p) } : {}) })), film: x ? { t: x.t, vo: x.vo, y: x.y, im: x.im } : null };
     const me = {}; for (const p of S.pl) me[p.id] = { b: pts(p),i:S.pl.indexOf(p), tl: tl(p).map(f => ({ y: f.y, t: f.t })), ans: tel ? r.ans[p.id] ?? null : null, out: r?.out.includes(p.id) ? 1 : 0, buzz: r?.buzz === p.id ? { n: r.bn, hand: r.hand, vague: r.vague, sec: DELAI } : null, win: r?.win[p.id] ? 1 : 0, exact: r?.exact[p.id] ? 1 : 0, title: r?.title === p.id || r?.given?.includes(p.id) ? 1 : 0 };
     post('push', { code: S.room.code, key: S.room.key, all, me }).catch(() => {});
@@ -306,7 +315,7 @@ const render = top => {
   app.innerHTML = S.s === 'home' ? home() : S.s === 'play' ? turn() : S.s === 'lobby' ? lobby() : S.s === 'tel' ? party() : end();
   app.classList.toggle('top-rev',!!(top&&S.rev));if(top&&S.rev)roule(app.querySelector('.rev .big'));if(S.s==='end'&&vu!=='end')confettis(['#f2bc4b','#c21d38','#fff3d9','#e5736a']);vu=S.s;
   if (!top) { app.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; }); scrollTo(0, y); if (a) app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
-  save(); paint(); cue();
+  montreCompte();save(); paint(); cue();
 };
 
 const set = (k, n) => v => { S[k] = n ? +v : v; render(); };
@@ -348,7 +357,7 @@ app.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.re
 document.addEventListener('visibilitychange', () => { if (document.hidden && P.st === 'on') yt.pauseVideo(); });
 
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.names && d?.pl) { S = { ...fresh(), ...d }; if (d.v !== 4) { S.s = 'home'; S.pl = []; S.room = S.r = S.cur = null; S.rev = 0; S.v = 4; } } } catch (e) {}
-index(); if (S.room) { S.pl.forEach(p => { p.on = 0; }); if (S.r) S.r.buzz = null; listen(); }
+index(); if (S.room) { S.pl.forEach(p => { p.on = 0; }); if(S.r){S.r.buzz=null;S.r.fin=0}listen();setTimeout(check,1500); }
 render(1);
 fetch('api/ping').then(r => r.json()).then(d => { NET = d.ok ? 1 : 0; }).catch(() => { NET = 0; }).finally(() => { if (S.s === 'home') render(); });
 }

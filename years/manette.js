@@ -17,16 +17,18 @@ const connect = () => {
     if (d.go) { es.close(); return location.replace(d.go); } // ce code est celui de l'autre jeu
     // le serveur vient peut-être de redémarrer : l'écran rouvre la partie en quelques secondes
     if (d.gone && all && tries < 20) { tries++; es.close(); es = null; st = 'wait'; draw(); return setTimeout(() => st === 'wait' && !es && connect(), 2000); }
-    if (d.kick) { es.close(); es = null; all = null; st = 'form'; err = 'Tu as été retiré de la partie.'; return draw(); }
-    if (d.gone || d.full) { es.close(); es = null; all = null; st = 'form'; err = d.full ? 'Cette partie est complète.' : 'Aucune partie avec ce code. Vérifie-le sur l\'écran.'; return draw(); }
-    if (d.all.phase === 'closed') { es.close(); es = null; all = null; st = 'form'; err = 'La partie est terminée.'; return draw(); }
+    if (d.kick) { es.close(); es = null; all = null; compte(0); st = 'form'; err = 'Tu as été retiré de la partie.'; return draw(); }
+    if (d.gone || d.full) { es.close(); es = null; all = null; compte(0); st = 'form'; err = d.full ? 'Cette partie est complète.' : 'Aucune partie avec ce code. Vérifie-le sur l\'écran.'; return draw(); }
+    if (d.all.phase === 'closed') { es.close(); es = null; all = null; compte(0); st = 'form'; err = 'La partie est terminée.'; return draw(); }
     all = d.all; me = d.me; st = 'in'; tries = 0; err = ''; sent = '';
-    if (!me) return; if (all.r !== round) { round = all.r; g = null; }
+    if (!me) return; if (all.r !== round) { round = all.r; g = null; } chrono();
     if (me.buzz && shown !== 'quiz' + me.buzz.n) navigator.vibrate?.(120);
     draw();
   };
   es.onerror = () => { if (es?.readyState === 2) setTimeout(() => es?.readyState === 2 && connect(), 3000); };
 };
+// compte à rebours lancé par le premier qui valide ; à zéro, la réponse réglée part toute seule
+const chrono = () => compte(all.phase === 'round' && all.reste > 0 ? Date.now() + all.reste : 0, () => { drag = 0; if (all?.phase === 'round' && me && me.ans == null && !me.buzz && !all.buzz && g != null && sent !== 'ans') A.ans(); });
 const say = (t, v = '') => fetch('api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: M.code, id: M.id, t, v, r: round }) }).then(r => { if (!r.ok) connect(); }).catch(() => { sent = ''; draw(); });
 const wake = async () => { try { await navigator.wakeLock?.request('screen'); } catch (e) {} };
 
@@ -74,7 +76,7 @@ const A = {
   quand() { st = 'form'; draw(); if (M.n) { wake(); connect(); draw(); } },
   retry() { connect(); draw(); },
   start() { say('start'); }, next() { say('next'); }, again() { say('again'); }, undo() { g = typeof me.ans === 'number' ? me.ans : null; say('undo'); },
-  bye() { say('bye'); es?.close(); es = null; all = null; st = 'form'; err = ''; draw(); },
+  bye() { say('bye'); es?.close(); es = null; all = null; compte(0); st = 'form'; err = ''; draw(); },
   step(v) { g = Math.max(all.lo, Math.min(all.hi, (g ?? 1990) + +v)); draw(); },
   ans() { sent = 'ans'; say('ans', g); draw(); }, pass() { say('pass'); }
 };

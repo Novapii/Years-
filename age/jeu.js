@@ -27,7 +27,7 @@ const draw=()=>{const held=new Set(S.pl.flatMap(p=>p.tl));if(S.cur)held.add(S.cu
   const k=p[Math.random()*p.length|0].k;S.seen.push(k);return k};
 const tl=p=>p.tl.map(k=>SONGS.get(k)).filter(Boolean).sort((a,b)=>a.y-b.y);
 // points : 1 pour l'âge le plus proche, PILE si elle est exacte, TITRE si le nom est trouvé ; p.x = points en plus de ceux des personnalités gagnées
-const PILE=2,TITRE=3,DELAI=30,MILIEU=45,pts=p=>p.tl.length+(p.x||0),song=()=>SONGS.get(S.cur);
+const PILE=2,CHRONO=5,TITRE=3,DELAI=30,MILIEU=45,pts=p=>p.tl.length+(p.x||0),song=()=>SONGS.get(S.cur);
 // un seul téléphone : points du joueur i pour cette personnalité ; un nom trouvé l'emporte sur les âges
 const earn=i=>{const y=song().y;return S.bonus!=null?(S.bonus===i?TITRE:0):proches(S.gs,y).includes(String(i))?(S.gs[i]===y?PILE:1):0};
 const frise=(pins,marks,slide)=>friseHTML(MIN,MAX,pins,marks,slide?S.g??MILIEU:null);
@@ -66,7 +66,7 @@ ${reglagesHTML(`${S.goal} points${S.src==='all'?', tout le monde':S.src==='f'?',
 <h3>Photo</h3><div class="row">${[[2,'Dès le début'],[1,'Avec la réponse'],[0,'Sans photo']].map(([v,t])=>B('photo',v,t,'',press(S.photo===v))).join('')}</div>
 <h3>Tranches d'âge</h3><div class="row">${DEC.map((d,i)=>B('dec',i,d[0],'',press(S.dec[i]))).join('')}</div>`)}
 <details><summary>Règles du jeu</summary><ul><li>La photo d'une personnalité et un premier indice s'affichent. Vous pouvez en demander d'autres, puis voir son nom.</li><li>Chacun choisit un âge à son tour, puis passe le téléphone. Les réponses restent cachées jusqu'à la fin.</li><li>Le plus proche du bon âge gagne 1 point, ou ${PILE} s'il est exact. À égalité, chacun marque.</li><li>Celui qui dit le nom avant qu'il s'affiche gagne ${TITRE} points, et l'âge ne compte plus.</li><li>Le premier au nombre de points choisi gagne.</li><li>L'âge est calculé à la date du jour. La photo peut dater de plusieurs années.</li><li>Les photos viennent de Wikipédia. Tu peux les garder pour la réponse ou les retirer dans les réglages.</li></ul></details>
-<details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde voit la même photo et les mêmes indices, et choisit un âge sur son téléphone, en même temps.</li><li>Le plus proche du bon âge gagne 1 point, ou ${PILE} s'il est exact. À égalité, chacun marque.</li><li>Tu sais qui c'est ? Buzze avant que le nom s'affiche : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'âge.</li><li>Raté, tu ne peux plus donner ce nom. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Le nom de famille suffit. Les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
+<details><summary>Règles avec plusieurs téléphones</summary><ul><li>Tout le monde voit la même photo et les mêmes indices, et choisit un âge sur son téléphone, en même temps.</li><li>Dès qu'un joueur valide, les autres ont ${CHRONO} secondes pour répondre. À zéro, l'âge réglé sur leur téléphone est envoyé automatiquement.</li><li>Le plus proche du bon âge gagne 1 point, ou ${PILE} s'il est exact. À égalité, chacun marque.</li><li>Tu sais qui c'est ? Buzze avant que le nom s'affiche : tout s'arrête et tu as ${DELAI} secondes pour l'écrire. S'il est juste, tu gagnes ${TITRE} points et la manche est finie, sans passer par l'âge.</li><li>Raté, tu ne peux plus donner ce nom. À deux, c'est à l'autre de répondre ; à plusieurs, le buzzer rouvre pour les autres.</li><li>Le nom de famille suffit. Les petites fautes sont acceptées.</li><li>Le premier au nombre de points choisi gagne.</li></ul></details>
 <details ${S.own?'open':''}><summary>Ajouter mes personnalités</summary><p>Une par ligne : nom ; date de naissance ; indice ; indice ; indice. Pourquoi pas vos amis ? Uniquement des adultes.</p><textarea id="own" rows="5" placeholder="Tonton Marc ; 12/05/1968 ; Il ronfle ; Il adore la pêche">${esc(S.own)}</textarea><p class="small" id="ownc">${ownc()}</p></details>
 <div class="act">${B(tel?'create':'start','',tel?'Ouvrir la partie':'Lancer la partie','main',n<30?'disabled':'')}<span class="small" style="text-align:center">${n<30?`${n} personnalités : il en faut au moins 30, ajoute une tranche d'âge.`:`${n} personnalités en jeu`}</span></div>`};
 const ownc=()=>{const n=parseOwn(S.own).length,l=S.own.split('\n').filter(x=>x.trim()).length;return n+(n>1?' personnalités ajoutées':' personnalité ajoutée')+(l>n?`, ${l-n} à corriger`:'')};
@@ -135,14 +135,14 @@ const heard=m=>{
  // un buzz bloque tout le reste
  if(r.buzz&&m.t!=='title'&&m.t!=='pass')return;
  if(m.t==='ans'&&r.ans[p.id]==null&&Number.isInteger(m.v)&&m.v>=MIN&&m.v<=MAX){r.ans[p.id]=m.v;render();check()}
- else if(m.t==='undo'&&r.ans[p.id]!=null){delete r.ans[p.id];clearTimeout(endT);render()}
+ else if(m.t==='undo'&&r.ans[p.id]!=null){delete r.ans[p.id];render();check()}
  else if(m.t==='buzz')buzz(p);
  else if(m.t==='title'&&r.buzz===p.id)title(p,m.v);
  else if(m.t==='pass'&&r.buzz===p.id)title(p,null);
  else if(m.t==='more')A.more()};
 // le premier buzz reçu l'emporte et bloque la partie ; le joueur écrit le nom
 const ask=(p,hand)=>{const r=S.r;r.buzz=p.id;r.hand=hand;r.vague=0;r.bn++;clearTimeout(buzzT);buzzT=setTimeout(()=>title(p,null),DELAI*1000+700)};
-const buzz=p=>{const r=S.r;if(named()||r.buzz||r.out.includes(p.id))return;clearTimeout(endT);beep(620,.28);ask(p,0);render()};
+const buzz=p=>{const r=S.r;if(named()||r.buzz||r.out.includes(p.id))return;clearTimeout(endT);r.fin=0;beep(620,.28);ask(p,0);render()};
 const unbuzz=()=>{const r=S.r;clearTimeout(buzzT);r.buzz=null;r.hand=0};
 const title=(p,v)=>{const r=S.r;if(r?.buzz!==p.id||S.rev)return;const ok=v==null?0:nom(v,song(),[...SONGS.values()]);
  if(ok===2){r.vague++;return render()}
@@ -154,8 +154,17 @@ const title=(p,v)=>{const r=S.r;if(r?.buzz!==p.id||S.rev)return;const ok=v==null
  if(!refused&&duo&&left.length)ask(left[0],1);else unbuzz();render();check()};
 // titre refusé à tort : on peut le compter après coup
 const grant=id=>{const r=S.r,p=S.pl.find(o=>o.id===id);if(!S.rev||!p||!r.wrong.some(w=>w.id===id))return;r.wrong=r.wrong.filter(w=>w.id!==id);if(!r.win[id])p.tl.push(S.cur);p.x=(p.x||0)+TITRE-(r.exact[id]?PILE:1);r.win[id]=1;r.given=[...(r.given||[]),id];render()};
-// tout le monde a répondu : on laisse 3 secondes pour un dernier buzz
-const check=()=>{clearTimeout(endT);if(S.s!=='tel'||S.rev||S.r.buzz)return;const l=S.pl.filter(p=>p.on);if(l.length&&l.every(p=>S.r.ans[p.id]!=null))endT=setTimeout(()=>doReveal(),3000)};
+// dès qu'un joueur valide, les autres ont CHRONO secondes ; quand tous ont répondu, on laisse 3 secondes pour un dernier buzz
+// un buzz arrête le compte à rebours, qui repart ensuite du début
+const check = () => {
+  clearTimeout(endT); const r = S.r; if (S.s !== 'tel' || S.rev || !r) return montreCompte(); if (r.buzz) { r.fin = 0; return montreCompte(); }
+  const l = S.pl.filter(p => p.on), a = p => r.ans[p.id] != null, tous = l.length > 0 && l.every(a), t = Date.now();
+  if (!S.pl.some(a)) r.fin = 0; else { r.fin ||= t + CHRONO * 1000; if (tous) r.fin = Math.min(r.fin, t + 3000); }
+  // un court délai en plus pour recevoir la réponse envoyée par les téléphones à la dernière seconde
+  if (r.fin) endT = setTimeout(() => doReveal(), Math.max(0, r.fin - t) + (tous ? 0 : 900));
+  montreCompte(); push();
+};
+const montreCompte = () => compte(S.s === 'tel' && !S.rev && !S.r?.buzz && S.r?.fin > Date.now() ? S.r.fin : 0);
 const doReveal=garde=>{if(S.s!=='tel'||S.rev)return;const r=S.r,y=SONGS.get(S.cur).y;r.avant=Object.fromEntries(S.pl.map(p=>[p.id,[p.tl.length,p.x||0]]));clearTimeout(endT);clearTimeout(buzzT);r.buzz=null;r.y=y;
  if(r.title){const p=S.pl.find(o=>o.id===r.title);if(p){r.win[p.id]=1;p.x=(p.x||0)+TITRE-1}}
  else for(const id of proches(r.ans,y)){const p=S.pl.find(o=>o.id===id);if(!p)continue;r.win[id]=1;if(r.ans[id]===y){r.exact[id]=1;p.x=(p.x||0)+PILE-1}}
@@ -166,7 +175,7 @@ const beep=(f,d)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGa
 // ce que chaque téléphone doit savoir ; le nom et l'âge n'y figurent qu'une fois révélés
 const push=()=>{if(!S.room||queued)return;queued=1;setTimeout(()=>{queued=0;if(!S.room)return;
  const r=S.r,tel=S.s==='tel',x=tel&&S.rev?SONGS.get(S.cur):null,b=r?.buzz&&S.pl.find(p=>p.id===r.buzz);
- const all={phase:tel?(S.rev?'reveal':'round'):S.s,r:S.n,goal:S.goal,gain:TITRE,pile:PILE,lo:MIN,hi:MAX,go:1,clues:tel&&!S.rev?song().c.slice(0,S.ind):[],nom:tel&&named()?song().t:null,more:tel&&more()?(S.ind<song().c.length?1:2):0,buzz:b?b.n:null,title:r?.title?S.pl.find(p=>p.id===r.title)?.n||'':null,
+ const all={reste:S.s==='tel'&&!S.rev&&!r?.buzz&&r?.fin?Math.max(0,r.fin-Date.now()):0,phase:tel?(S.rev?'reveal':'round'):S.s,r:S.n,goal:S.goal,gain:TITRE,pile:PILE,lo:MIN,hi:MAX,go:1,clues:tel&&!S.rev?song().c.slice(0,S.ind):[],nom:tel&&named()?song().t:null,more:tel&&more()?(S.ind<song().c.length?1:2):0,buzz:b?b.n:null,title:r?.title?S.pl.find(p=>p.id===r.title)?.n||'':null,
   pl:S.pl.map(p=>({n:p.n,b:pts(p),on:p.on,ok:tel&&r.ans[p.id]!=null?1:0,win:r?.win[p.id]?1:0,...(tel&&S.rev?{g:r.ans[p.id]??null,plus:gain(p)}:{})})),song:x?{t:x.t,a:x.c[0],y:x.y,p:S.photo&&Photos.voir(x)?.src||''}:null};
  const me={};for(const p of S.pl)me[p.id]={b:pts(p),i:S.pl.indexOf(p),tl:tl(p).map(f=>({y:f.y,t:f.t,a:f.c[0]})),ans:tel?r.ans[p.id]??null:null,out:r?.out.includes(p.id)?1:0,buzz:r?.buzz===p.id?{n:r.bn,hand:r.hand,vague:r.vague,sec:DELAI}:null,win:r?.win[p.id]?1:0,exact:r?.exact[p.id]?1:0,title:r?.title===p.id||r?.given?.includes(p.id)?1:0};
  post('push',{code:S.room.code,key:S.room.key,all,me}).catch(()=>{})},40)};
@@ -201,7 +210,7 @@ const render=top=>{const f=document.activeElement,a=f?.dataset?.a,v=f?.dataset?.
   document.body.className=S.s==='tel'||S.s==='lobby'||S.room&&S.s==='end'?'tel':'';mine();
   const y=scrollY;app.innerHTML=S.s==='home'?home():S.s==='play'?play():S.s==='lobby'?lobby():S.s==='tel'?party():end();
   app.classList.toggle('top-rev',!!(top&&S.rev));if(top&&S.rev)roule(app.querySelector('.rev .big'));if(S.s==='end'&&vu!=='end')confettis(['#ff8a1f','#6a2be0','#fff','#ffd166','#ff7fa0']);vu=S.s;
-  if(!top){app.querySelectorAll('details').forEach((d,i)=>{if(open[i])d.open=true});scrollTo(0,y);if(a)app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({preventScroll:true})}else scrollTo(0,0);save();paint()};
+  if(!top){app.querySelectorAll('details').forEach((d,i)=>{if(open[i])d.open=true});scrollTo(0,y);if(a)app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({preventScroll:true})}else scrollTo(0,0);montreCompte();save();paint()};
 const A={
  add(){S.names.push('');render();$('n'+(S.names.length-1))?.focus()},
  del(i){S.names.splice(i,1);render()},goal(v){S.goal=+v;render()},src(v){S.src=v;render()},photo(v){S.photo=+v;render()},dec(i){S.dec[i]=S.dec[i]?0:1;render()},
@@ -222,7 +231,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.dataset.n!=null){S.names[
  if(t.id==='own'){S.own=t.value;index();$('ownc').textContent=ownc();save()}});
 app.addEventListener('change',e=>{if(e.target.id==='own'||e.target.id==='yr')render()});
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-index();if(S.room){S.pl.forEach(p=>{p.on=0});if(S.r)S.r.buzz=null;listen()}
+index();if(S.room){S.pl.forEach(p=>{p.on=0});if(S.r){S.r.buzz=null;S.r.fin=0}listen();setTimeout(check,1500)}
 render(1);
 fetch('api/ping').then(r=>r.json()).then(d=>{NET=d.ok?1:0}).catch(()=>{NET=0}).finally(()=>{if(S.s==='home')render()});
 }

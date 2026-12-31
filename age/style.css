@@ -107,3 +107,4 @@ body:not(.tel) .sheet.avec{grid-template-columns:42% minmax(0,1fr);padding:12px;
 body:not(.tel) .avec h2{font-size:18px}body:not(.tel) .avec .clues{font-size:16px;padding-left:1.2em}body:not(.tel) .avec .clues li{margin:3px 0}body:not(.tel) .avec .nom{font-size:20px}body:not(.tel) .avec .main{font-size:16px;min-height:48px;padding:8px}
 body:not(.tel) .avec>div:not(.photo){gap:8px}
 .rev .big{white-space:nowrap;font-size:min(76px,18vw)}.pad .rev .big{font-size:min(60px,16vw)}.tel:not(.embed) .rev .big{font-size:76px}@media (max-width:420px){.tel .rev .big{font-size:18vw}}
+.pad .clues.mini{margin-top:20px}

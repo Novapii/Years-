@@ -21,3 +21,17 @@ const confettis = couleurs => {
   const l = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: -Math.random() * H * .6 - 20, v: 2.5 + Math.random() * 3.5, d: Math.random() * 6.3, s: 6 + Math.random() * 7, c: couleurs[Math.random() * couleurs.length | 0] })), t0 = performance.now();
   const pas = t => { x.clearRect(0, 0, W, H); for (const p of l) { p.y += p.v; p.d += .08; x.save(); x.translate(p.x + Math.sin(p.d) * 14, p.y); x.rotate(p.d); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66 * Math.abs(Math.cos(p.d)) + 1); x.restore(); } t - t0 < 4200 ? requestAnimationFrame(pas) : c.remove(); }; requestAnimationFrame(pas);
 };
+// compte à rebours affiché par-dessus la page ; fini() est appelé une fois arrivé à zéro
+const compte = (() => {
+  let el, t = 0, fin = 0, fini = null;
+  const pas = () => {
+    const r = fin - Date.now(); if (r <= 0) { const f = fini; compte(0); return f?.(); }
+    const n = String(Math.ceil(r / 1000)); if (el.textContent !== n) { el.textContent = n; if (!calme()) el.animate?.([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 250); }
+    t = setTimeout(pas, 60);
+  };
+  return (f, cb) => {
+    clearTimeout(t); fin = f || 0; fini = cb; if (!fin) return el?.remove();
+    if (!el) { el = document.createElement('div'); el.className = 'compte'; el.setAttribute('role', 'timer'); el.setAttribute('aria-label', 'Secondes restantes'); }
+    if (!el.isConnected) { el.textContent = ''; document.body.append(el); } pas();
+  };
+})();
