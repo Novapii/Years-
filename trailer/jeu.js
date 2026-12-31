@@ -180,8 +180,8 @@ const create = async () => {
   index(); S.pl = []; S.r = null; S.cur = null; S.n = 0; S.s = 'lobby'; listen(); render(1);
 };
 const listen = () => {
-  es?.close(); es = new EventSource(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
-  es.onmessage = e => heard(JSON.parse(e.data));
+  es?.close(); es = new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
+  es.onmessage = e => heard(e);
   // connexion refusée : le navigateur n'insiste pas tout seul
   es.onerror = () => { if (es?.readyState === 2 && S.room) setTimeout(() => S.room && es?.readyState === 2 && listen(), 4000); };
 };

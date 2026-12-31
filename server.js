@@ -15,20 +15,22 @@ files.set('/', files.get('/index.html'));
 for (const g of GAMES) { files.set(`/${g}/`, files.get(`/${g}/index.html`)); files.set(`/${g}/manette`, files.get(`/${g}/manette.html`)); }
 
 // ---- parties : l'écran décide de tout, le serveur ne fait que transmettre dans l'ordre d'arrivée
-// room = { game, key, host, queue, players: Map(id -> { n, res }), all, me, t }
-const rooms = new Map(), ABC = 'BCDFGHJKLMNPQRSTVWXZ';
+// room = { game, key, e, host: { res, s }, queue: [{ i, m }], i, players: Map(id -> { n, on, res, s, t }), out: Set(ids retirés), all, me, v, t }
+// écran et téléphones demandent les nouveautés en boucle (lien.js) ; e identifie la partie en mémoire, i et v ce qui a déjà été reçu
+const rooms = new Map(), ABC = 'BCDFGHJKLMNPQRSTVWXZ', ATTENTE = 20000, ABSENT = 6000;
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => ABC[crypto.randomInt(ABC.length)]).join(''); while (rooms.has(c)); return c; };
-const makeRoom = (game, code, key) => { const r = { game, key, host: null, queue: [], players: new Map(), all: null, me: {}, t: Date.now() }; rooms.set(code, r); return r; };
-const send = (res, d) => { try { res.write('data: ' + JSON.stringify(d) + '\n\n'); } catch (e) {} };
-const toHost = (r, m) => { r.t = Date.now(); if (r.host) send(r.host, m); else if (r.queue.length < 200) r.queue.push(m); };
-const toPlayer = (r, id) => { const p = r.players.get(id); if (p?.res && r.all) send(p.res, { all: r.all, me: r.me[id] || null }); };
+const makeRoom = (game, code, key) => { const r = { game, key, e: crypto.randomBytes(6).toString('hex'), host: { res: null, s: '' }, queue: [], i: 0, players: new Map(), out: new Set(), all: null, me: {}, v: 0, t: Date.now() }; rooms.set(code, r); return r; };
+// w : un écran ou un téléphone, avec au plus une demande en attente (w.res)
+const reply = (w, d) => { const res = w.res; if (!res) return; w.res = null; w.t = Date.now(); clearTimeout(w.timer); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(d)); };
+const hold = (w, res) => {
+  w.res = res; clearTimeout(w.timer); w.timer = setTimeout(() => reply(w, {}), ATTENTE);
+  res.on('close', () => { if (w.res === res) { w.res = null; clearTimeout(w.timer); w.t = Date.now() - ABSENT / 2; } });
+};
+const flush = r => { if (r.host.res && r.queue.length) reply(r.host, { e: r.e, v: r.i, l: r.queue.map(x => x.m) }); };
+const toHost = (r, m) => { r.queue.push({ i: ++r.i, m }); if (r.queue.length > 400) r.queue.shift(); flush(r); };
+const toPlayer = (r, id) => { const p = r.players.get(id); if (p?.res && r.all) reply(p, { e: r.e, v: r.v, l: [{ all: r.all, me: r.me[id] || null }] }); };
 const cut = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
 
-const stream = (req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
-  res.write('retry: 1500\n\n');
-  const beat = setInterval(() => res.write(': \n\n'), 20000); res.on('close', () => clearInterval(beat));
-};
 const read = req => new Promise((ok, ko) => { let s = ''; req.on('data', c => { s += c; if (s.length > 65536) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { const d = JSON.parse(s); d && typeof d === 'object' ? ok(d) : ko(new Error('json')); } catch (e) { ko(e); } }); req.on('error', ko); });
 
 // game vient de l'adresse (/years/api/... ou /trailer/api/...), vide depuis l'accueil
@@ -43,42 +45,52 @@ const api = async (req, res, url, game, act) => {
     const code = q.get('code') || '', key = q.get('key') || ''; let r = rooms.get(code);
     // après un redémarrage du serveur, l'écran rouvre sa partie avec le même code
     if (!r) { if (!/^[A-Z]{4}$/.test(code) || key.length < 16 || key.length > 64 || rooms.size >= MAX_ROOMS) return json(404, {}); r = makeRoom(game, code, key); }
+    if (r.closed) return json(404, {});
     if (r.key !== key || r.game !== game) return json(403, {});
-    stream(req, res); if (r.host && r.host !== res) r.host.end(); r.host = res; r.t = Date.now();
-    send(res, { t: 'hello', on: [...r.players].filter(([, p]) => p.res).map(([id]) => id) });
-    for (const m of r.queue.splice(0)) send(res, m);
-    res.on('close', () => { if (r.host === res) r.host = null; }); return;
+    const h = r.host, first = q.get('e') !== r.e, ses = cut(q.get('s'), 20); r.t = Date.now();
+    if (first) { reply(h, h.s === ses ? {} : { stop: 1 }); h.s = ses; h.res = res; // on dit d'abord qui est là
+      return reply(h, { e: r.e, v: r.i, l: [{ t: 'hello', on: [...r.players].filter(([, p]) => p.on).map(([id]) => id) }, ...r.queue.map(x => x.m)] }); }
+    if (h.s !== ses) return json(200, { stop: 1 });
+    reply(h, {}); const lu = +q.get('v') || 0; r.queue = r.queue.filter(x => x.i > lu); hold(h, res); return flush(r);
   }
   if (req.method === 'GET' && act === 'play') {
-    const r = rooms.get(q.get('code')), id = cut(q.get('id'), 40), n = cut(q.get('n'), 18);
+    const r = rooms.get(q.get('code')), id = cut(q.get('id'), 40), n = cut(q.get('n'), 18), ses = cut(q.get('s'), 20);
     if (id.length < 12 || !n) return json(400, {});
-    stream(req, res);
-    if (!r) { send(res, { gone: 1 }); return res.end(); }
-    if (r.game !== game) { send(res, { go: `/${r.game}/manette?code=${q.get('code')}` }); return res.end(); }
-    let p = r.players.get(id);
-    if (!p) { // partie pleine : une place abandonnée est rendue
-      if (r.players.size >= MAX_PLAYERS) { const [old] = [...r.players].find(([, q]) => !q.res) || []; if (old) { r.players.delete(old); toHost(r, { t: 'bye', id: old }); } }
-      if (r.players.size >= MAX_PLAYERS) { send(res, { full: 1 }); return res.end(); } r.players.set(id, p = {}); }
-    if (p.res) p.res.end(); p.res = res; p.n = n;
-    toHost(r, { t: 'join', id, n }); toPlayer(r, id);
-    res.on('close', () => { if (p.res === res) { p.res = null; toHost(r, { t: 'off', id }); } }); return;
+    const dire = m => json(200, { l: [m] });
+    if (!r) return dire({ gone: 1 });
+    if (r.game !== game) return dire({ go: `/${r.game}/manette?code=${q.get('code')}` });
+    const first = q.get('e') !== r.e; let p = r.players.get(id);
+    if (r.closed) return dire(first ? { gone: 1 } : { all: { phase: 'closed' }, me: null });
+    if (!p) {
+      if (!first && r.out.has(id)) return dire({ kick: 1 });
+      // partie pleine : une place abandonnée est rendue
+      if (r.players.size >= MAX_PLAYERS) { const [old] = [...r.players].find(([, q]) => !q.on) || []; if (old) { r.players.delete(old); toHost(r, { t: 'bye', id: old }); } }
+      if (r.players.size >= MAX_PLAYERS) return dire({ full: 1 });
+      r.out.delete(id); r.players.set(id, p = { on: false, res: null, s: ses });
+    }
+    if (!first && p.s !== ses) return json(200, { stop: 1 });
+    reply(p, p.s === ses ? {} : { stop: 1 }); p.s = ses; p.n = n; p.t = Date.now(); hold(p, res);
+    if (first || !p.on) { p.on = true; toHost(r, { t: 'join', id, n }); }
+    if (first || +q.get('v') !== r.v) toPlayer(r, id); return;
   }
   if (req.method !== 'POST') return json(404, {});
   const d = await read(req);
   if (act === 'new') { if (rooms.size >= MAX_ROOMS) return json(503, {}); const code = newCode(), key = crypto.randomBytes(18).toString('base64url'); makeRoom(game, code, key); return json(200, { code, key }); }
-  const r = rooms.get(d.code); if (!r) return json(404, {});
+  const r = rooms.get(d.code); if (!r || r.closed) return json(404, {});
   if (act === 'push') {
     if (d.key !== r.key) return json(403, {});
-    r.all = d.all; r.me = d.me || {}; r.t = Date.now(); for (const id of r.players.keys()) toPlayer(r, id);
-    if (r.all?.phase === 'closed') { for (const p of r.players.values()) p.res?.end(); r.host?.end(); rooms.delete(d.code); }
+    r.all = d.all; r.me = d.me || {}; r.v++; r.t = Date.now(); for (const id of r.players.keys()) toPlayer(r, id);
+    if (r.all?.phase === 'closed') { r.closed = true; reply(r.host, {}); setTimeout(() => rooms.delete(d.code), 60e3).unref(); } // le temps que tous l'apprennent
     return json(200, {});
   }
-  if (act === 'kick') { if (d.key !== r.key) return json(403, {}); const p = r.players.get(d.id); r.players.delete(d.id); if (p?.res) { send(p.res, { kick: 1 }); p.res.end(); } return json(200, {}); }
-  if (act === 'send') { if (!r.players.has(d.id)) return json(403, {}); toHost(r, { t: cut(d.t, 12), id: d.id, v: typeof d.v === 'number' ? d.v : cut(d.v, 200), r: +d.r || 0 }); if (d.t === 'bye') { r.players.get(d.id)?.res?.end(); r.players.delete(d.id); } return json(200, {}); }
+  if (act === 'kick') { if (d.key !== r.key) return json(403, {}); const p = r.players.get(d.id); r.players.delete(d.id); r.out.add(d.id); if (p) reply(p, { l: [{ kick: 1 }] }); return json(200, {}); }
+  if (act === 'send') { if (!r.players.has(d.id)) return json(403, {}); toHost(r, { t: cut(d.t, 12), id: d.id, v: typeof d.v === 'number' ? d.v : cut(d.v, 200), r: +d.r || 0 }); if (d.t === 'bye') { const p = r.players.get(d.id); r.players.delete(d.id); r.out.add(d.id); reply(p, {}); } return json(200, {}); }
   json(404, {});
 };
 
-setInterval(() => { for (const [c, r] of rooms) if (!r.host && Date.now() - r.t > (r.players.size ? IDLE : 900e3)) { for (const p of r.players.values()) p.res?.end(); rooms.delete(c); } }, 600e3).unref();
+// un téléphone qui ne demande plus rien depuis quelques secondes est absent
+setInterval(() => { const t = Date.now(); for (const r of rooms.values()) for (const [id, p] of r.players) if (p.on && !p.res && t - p.t > ABSENT) { p.on = false; toHost(r, { t: 'off', id }); } }, 1000).unref();
+setInterval(() => { for (const [c, r] of rooms) if (!r.host.res && Date.now() - r.t > (r.players.size ? IDLE : 900e3)) { for (const p of r.players.values()) reply(p, { l: [{ gone: 1 }] }); rooms.delete(c); } }, 600e3).unref();
 
 http.createServer((req, res) => {
   let url; try { url = new URL(req.url, 'http://x'); } catch (e) { res.writeHead(400); return res.end(); }

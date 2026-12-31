@@ -26,6 +26,7 @@ En local : `node server.js`, puis http://localhost:3000
 - `titres.js` : vérifie les titres écrits au buzzer, avec tolérance
 - `years/artistes.js` : accepte aussi l'artiste dans Years ??
 - `age/photos.js` : demande la photo à Wikipédia pendant la partie (aucune photo dans le dépôt)
+- `lien.js` : échanges entre l'écran, les téléphones et le serveur
 - `qr.js` : QR code ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT)
 - polices : Bowlby One, Bungee, Figtree et Instrument Sans (licence OFL)
 

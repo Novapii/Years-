@@ -114,8 +114,8 @@ const create=async()=>{
  au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{});awake();
  try{const r=await post('new',{});if(!r.ok)throw 0;S.room={...await r.json(),me:0}}catch(e){NET=0;return render()}
  index();S.pl=[];S.r=null;S.cur=null;S.n=0;S.s='lobby';listen();render(1)};
-const listen=()=>{es?.close();es=new EventSource(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
- es.onmessage=e=>heard(JSON.parse(e.data));
+const listen=()=>{es?.close();es=new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
+ es.onmessage=e=>heard(e);
  // connexion refusée : le navigateur n'insiste pas tout seul
  es.onerror=()=>{if(es?.readyState===2&&S.room)setTimeout(()=>S.room&&es?.readyState===2&&listen(),4000)}};
 const close=()=>{if(S.room){post('push',{code:S.room.code,key:S.room.key,all:{phase:'closed'},me:{}}).catch(()=>{});es?.close();es=null}S.room=S.r=null;clearTimeout(buzzT);clearTimeout(endT)};
