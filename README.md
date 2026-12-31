@@ -7,7 +7,7 @@ Quatre jeux de soirée sur le même site, dans l'esprit de Hitster. À l'ouvertu
 - **Pilote** (`series/`) : l'année de la première saison d'une série, d'après sa bande-annonce. 833 séries, vidéos YouTube.
 - **Guess My Age** (`age/`) : l'âge d'une personnalité, d'après sa photo et des indices.
 
-Tous se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer, avec les mêmes règles. Le plus proche de la bonne année gagne 1 point (2 si elle est exacte), le titre (ou le nom) trouvé en rapporte 3. Dans Years ??, l'artiste seul compte aussi. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
+Tous se jouent sur un seul téléphone, ou chacun avec le sien et un buzzer, avec les mêmes règles. Le plus proche de la bonne année gagne 1 point (2 si elle est exacte), le titre (ou le nom) trouvé en rapporte 3. Dans Years ??, l'artiste seul compte aussi et rapporte 2. Les règles de chaque jeu sont sur son écran d'accueil. Il faut une connexion internet.
 
 ## Mettre en ligne
 

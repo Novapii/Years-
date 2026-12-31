@@ -85,3 +85,4 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 
 :root{--u-carte:var(--card);--u-texte:var(--ink);--u-creux:var(--soft);--u-fort:var(--red);--u-fort-t:light-dark(#fff,#1f0f2b);--u-gagne:var(--btn);--u-gagne-t:var(--btnink);--u-r:14px;--u-titre:"Bowlby One",Impact,sans-serif}
 .embed .pad{padding-bottom:16px}.embed #buzz{width:150px}
+.said{flex-wrap:wrap}.said>span{flex:1 1 160px}
