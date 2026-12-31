@@ -11,6 +11,12 @@ for (const f of ['', ...GAMES].flatMap(d => fs.readdirSync(path.join(__dirname, 
   const raw = fs.readFileSync(path.join(__dirname, f)), text = /text|json/.test(type);
   files.set('/' + f, { type, raw, gz: text ? zlib.gzipSync(raw) : null, tag: '"' + crypto.createHash('sha1').update(raw).digest('base64url').slice(0, 16) + '"' });
 }
+// numéro de version du site, ajouté à chaque fichier appelé par les pages : tous ceux d'une page viennent ainsi de la même version
+const VERSION = crypto.createHash('sha1').update([...files].map(([n, f]) => n + f.tag).join()).digest('hex').slice(0, 10), GARDE = files.get('/garde.js').raw;
+for (const f of files.values()) if (f.type.startsWith('text/html')) {
+  f.raw = Buffer.from(String(f.raw).replace(/(<script src="|<link rel="stylesheet" href=")([^":?]+)"/g, `$1$2?v=${VERSION}"`).replace(/<meta charset="utf-8">/i, m => `${m}<script>const VERSION='${VERSION}';${GARDE}</script>`));
+  f.gz = zlib.gzipSync(f.raw); f.tag = '"' + VERSION + '"';
+}
 files.set('/', files.get('/index.html'));
 for (const g of GAMES) { files.set(`/${g}/`, files.get(`/${g}/index.html`)); files.set(`/${g}/manette`, files.get(`/${g}/manette.html`)); }
 
@@ -28,7 +34,9 @@ const hold = (w, res) => {
 };
 const flush = r => { if (r.host.res && r.queue.length) reply(r.host, { e: r.e, v: r.i, l: r.queue.map(x => x.m) }); };
 const toHost = (r, m) => { r.queue.push({ i: ++r.i, m }); if (r.queue.length > 400) r.queue.shift(); flush(r); };
-const toPlayer = (r, id) => { const p = r.players.get(id); if (p?.res && r.all) reply(p, { e: r.e, v: r.v, l: [{ all: r.all, me: r.me[id] || null }] }); };
+const toPlayer = (r, id) => { const p = r.players.get(id); if (p?.res && r.all) reply(p, { e: r.e, v: r.v, l: [{ all: r.all, me: r.me[id] || null, muet: muet(r) }] }); };
+// depuis combien de secondes l'écran ne demande plus rien : il est en veille, ou sa page est fermée
+const muet = r => r.host.res ? 0 : Math.round((Date.now() - (r.host.t || r.t)) / 1000);
 const cut = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
 
 const read = req => new Promise((ok, ko) => { let s = ''; req.on('data', c => { s += c; if (s.length > 65536) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { const d = JSON.parse(s); d && typeof d === 'object' ? ok(d) : ko(new Error('json')); } catch (e) { ko(e); } }); req.on('error', ko); });
@@ -49,7 +57,7 @@ const api = async (req, res, url, game, act) => {
     if (r.key !== key || r.game !== game) return json(403, {});
     const presents = () => [{ t: 'hello', on: [...r.players].filter(([, p]) => p.on).map(([id]) => id) }, ...[...r.players].filter(([, p]) => p.on).map(([id, p]) => ({ t: 'join', id, n: p.n })), ...r.queue.map(x => x.m)];
     // page restée ouverte depuis une ancienne version : elle attend un flux, on lui en donne un court qu'elle redemande sans cesse
-    if (!q.has('s')) { const l = presents(); r.queue = []; r.t = Date.now(); res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform' }); return res.end('retry: 700\n\n' + l.map(m => 'data: ' + JSON.stringify(m) + '\n\n').join('')); }
+    if (!q.has('s')) { const l = presents(); r.queue = []; r.t = r.host.t = Date.now(); res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform' }); return res.end('retry: 700\n\n' + l.map(m => 'data: ' + JSON.stringify(m) + '\n\n').join('')); }
     const h = r.host, first = q.get('e') !== r.e, ses = cut(q.get('s'), 20); r.t = Date.now();
     if (first) { reply(h, h.s === ses ? {} : { stop: 1 }); h.s = ses; h.res = res; // on dit d'abord qui est là
       return reply(h, { e: r.e, v: r.i, l: presents() }); }
@@ -102,6 +110,8 @@ http.createServer((req, res) => {
   if (GAMES.includes(url.pathname.slice(1))) return move(url.pathname + '/' + url.search);
   if (url.pathname === '/manette') { const c = url.searchParams.get('code') || '', r = rooms.get(c); return move(r ? `/${r.game}/manette?code=${c}` : '/'); } // anciens liens
   const f = files.get(url.pathname); if (!f || !/^(GET|HEAD)$/.test(req.method)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Page introuvable'); }
+  // pendant une mise à jour, l'ancien serveur ne doit pas fournir un fichier demandé par une page de la nouvelle version
+  if (url.searchParams.has('v') && url.searchParams.get('v') !== VERSION) { res.writeHead(503, { 'Cache-Control': 'no-store', 'Retry-After': '2' }); return res.end(); }
   const h = { 'Content-Type': f.type, ETag: f.tag, 'Cache-Control': 'no-cache', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
   if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, h); return res.end(); }
   const gz = f.gz && /gzip/.test(req.headers['accept-encoding'] || ''); if (gz) { h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }

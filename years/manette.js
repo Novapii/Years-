@@ -7,11 +7,11 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch
 const asked = (qs.get('code') || '').toUpperCase().slice(0, 4), known = asked && M.code === asked;
 if (asked) M.code = asked;
 
-let es = null, all = null, me = null, st = 'form', g = null, round = -1, err = '', shown = '', sent = '', tries = 0, lent = 0, patience = 0;
+let es = null, all = null, me = null, st = 'form', g = null, round = -1, err = '', shown = '', sent = '', tries = 0, muet = 0, lent = 0, patience = 0;
 // cette partie a été ouverte sur ce même téléphone : c'est lui l'écran, le lien vient de le remplacer
 const maison = () => { try { const d = JSON.parse(localStorage.getItem('years1')); return !embed && d.s !== 'home' && d.room?.code === M.code ? d : null; } catch (e) { return null; } };
 const connect = () => {
-  es?.close(); st = 'wait'; lent = 0; clearTimeout(patience); patience = setTimeout(() => { if (st === 'wait' || st === 'in' && !me) { lent = 1; draw(); } }, 8000); save();
+  es?.close(); st = 'wait'; lent = 0; clearTimeout(patience); patience = setTimeout(() => { if (st === 'wait' || st === 'in' && (!me || shown === 'wait')) { lent = 1; if (!me && maison()) { es?.close(); st = 'ici'; } draw(); } }, 8000); save();
   es = new Lien(`api/play?code=${M.code}&id=${M.id}&n=${encodeURIComponent(M.n)}`);
   es.onmessage = d => {
     if (d.go) { es.close(); return location.replace(d.go); } // ce code est celui de l'autre jeu
@@ -20,11 +20,12 @@ const connect = () => {
     if (d.kick) { es.close(); es = null; all = null; compte(0); st = 'form'; err = 'Tu as été retiré de la partie.'; return draw(); }
     if (d.gone || d.full) { es.close(); es = null; all = null; compte(0); st = 'form'; err = d.full ? 'Cette partie est complète.' : 'Aucune partie avec ce code. Vérifie-le sur l\'écran.'; return draw(); }
     if (d.all.phase === 'closed') { es.close(); es = null; all = null; compte(0); st = 'form'; err = 'La partie est terminée.'; return draw(); }
-    all = d.all; me = d.me; st = 'in'; tries = 0; err = ''; sent = '';
+    all = d.all; me = d.me; muet = d.muet || 0; st = 'in'; tries = 0; err = ''; sent = '';
     if (!me) return; if (all.r !== round) { round = all.r; g = null; } chrono();
     if (me.buzz && shown !== 'quiz' + me.buzz.n) navigator.vibrate?.(120);
     draw();
   };
+  es.onbug = () => { window.recharge?.(500); }; // une erreur dans la page : on repart d'une page neuve
   es.onerror = () => { if (es?.readyState === 2) setTimeout(() => es?.readyState === 2 && connect(), 3000); };
 };
 // compte à rebours lancé par le premier qui valide ; à zéro, la réponse réglée part toute seule
@@ -42,7 +43,7 @@ const view = () => {
 <form id="f"><h3>Code de la partie</h3><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 lettres" value="${esc(M.code || '')}">
 <h3>Ton prénom</h3><input id="n" maxlength="18" autocomplete="off" placeholder="Prénom ou équipe" value="${esc(M.n || '')}">${err ? `<p class="msg" role="alert">${esc(err)}</p>` : ''}
 <div class="foot" style="padding-top:18px"><button class="main">Rejoindre</button></div></form>`];
-  if (st === 'wait' || !me) return ['wait', `<p class="msg" style="margin-top:40px">Connexion à la partie...</p>${lent ? `<p style="text-align:center">${st === 'in' ? 'L\'écran de la partie ne répond pas. Recharge la page du jeu sur cet écran, puis réessaie.' : 'C\'est plus long que prévu. Vérifie ta connexion internet.'}</p><div class="foot">${B('retry', '', 'Réessayer', 'main')}${B('bye', '', 'Changer de partie', 'plain small')}</div>` : ''}`];
+  if (st === 'wait' || !me) return ['wait', `<p class="msg" style="margin-top:40px">Connexion à la partie...</p>${lent ? `<p style="text-align:center">${st === 'in' ? 'L\'appareil qui affiche le code '+(muet > 5 ? 'est en veille ou a quitté la page du jeu.' : 'ne répond pas.')+' Rallume-le et garde le jeu ouvert dessus : tu entreras tout seul. Sinon, recharge sa page.' : 'C\'est plus long que prévu. Vérifie ta connexion internet.'}</p><div class="foot">${B('retry', '', 'Réessayer', 'main')}${B('bye', '', 'Changer de partie', 'plain small')}</div>` : ''}`];
   if (all.phase === 'lobby') return ['lobby', head() + `<h2 style="margin-top:28px">C'est bon, tu es dans la partie</h2><p>${all.pl.map(p => esc(p.n)).join(', ')}</p><p>Garde ton téléphone en main et écoute la musique.</p><div class="foot">${B('start', '', 'Lancer la partie', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`];
   if (all.phase === 'end') { const r = [...all.pl].sort((a, b) => b.b - a.b); return ['end', head() + `<h2 style="margin:22px 0 12px">${r.length>1&&r[0].b===r[1].b?'Égalité !':`${esc(r[0].n)} gagne la partie`}</h2>${podiumHTML(all.pl.map(p=>({n:p.n,p:p.b})))}${tickets()}<div class="foot">${B('start', '', 'Revanche', 'main')}${B('bye', '', 'Quitter', 'plain small')}</div>`]; }
   if (all.phase === 'reveal') {
@@ -74,7 +75,7 @@ const draw = () => {
 const A = {
   ici() { const d = maison(); if (!d) return connect(); d.room.me = 1; try { localStorage.setItem('years1', JSON.stringify(d)); } catch (e) {} location.replace('./'); },
   quand() { st = 'form'; draw(); if (M.n) { wake(); connect(); draw(); } },
-  retry() { connect(); draw(); },
+  retry() { location.reload(); },
   start() { say('start'); }, next() { say('next'); }, again() { say('again'); }, undo() { g = typeof me.ans === 'number' ? me.ans : null; say('undo'); },
   bye() { say('bye'); es?.close(); es = null; all = null; compte(0); st = 'form'; err = ''; draw(); },
   step(v) { g = Math.max(all.lo, Math.min(all.hi, (g ?? 1990) + +v)); draw(); },

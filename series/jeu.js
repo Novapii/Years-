@@ -182,7 +182,9 @@ const create = async () => {
 };
 // sourd : ce qui empêche cet écran d'entendre les téléphones, affiché dans l'attente des joueurs
 let sourd = '', sourdT = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.room) listen(); });
 const listen = () => {
+  eveil();
   es?.close(); sourd = ''; clearTimeout(sourdT); const l = es = new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
   sourdT = setTimeout(() => { if (es === l && l.readyState !== 1) { sourd = 'Cet écran n\'arrive pas à joindre le serveur. Vérifie sa connexion internet, puis recharge la page.'; render(); } }, 7000);
   l.onmessage = m => { sourd = ''; heard(m); };

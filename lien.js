@@ -13,9 +13,12 @@ class Lien {
       if (d?.stop) { this.close(); return this.onstop?.(); } // la même partie est ouverte ailleurs
       if (d) {
         this.readyState = 1; this.rate = 0; this.e = d.e ?? this.e; this.v = d.v ?? this.v;
-        for (const m of d.l || []) { if (this.readyState === 2) return; try { this.onmessage?.(m); } catch (e) { console.error(e); } }
+        for (const m of d.l || []) { if (this.readyState === 2) return; try { this.onmessage?.(m); } catch (e) { console.error(e); this.onbug?.(); } }
       } else if (code >= 400 && code < 500 && code !== 408 && code !== 429) { this.readyState = 2; return this.onerror?.(); }
       else await new Promise(ok => setTimeout(ok, Math.min(4000, 500 * ++this.rate)));
     }
   }
 }
+// garde l'écran allumé tant que la page est visible ; à redemander après chaque passage en arrière-plan
+let eveilleur = null;
+const eveil = async () => { try { if (!eveilleur || eveilleur.released) eveilleur = await navigator.wakeLock?.request('screen'); } catch (e) {} };
