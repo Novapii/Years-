@@ -24,6 +24,8 @@ const draw = () => {
   const seen = new Set(S.seen);
   let p = pool().filter(x => !held.has(x.k) && !seen.has(x.k));
   if (!p.length) { S.seen = []; p = pool().filter(x => !held.has(x.k)); }
+  // longue partie : quand tout a déjà été gagné, on repasse sur l'ensemble
+  if (!p.length) p = pool().filter(x => x.k !== S.cur);
   if (!p.length) return null;
   // une décennie au hasard d'abord, pour varier les époques
   const ds = [...new Set(p.map(x => dn(x.y)))], d = ds[Math.random() * ds.length | 0]; p = p.filter(x => dn(x.y) === d);
@@ -126,7 +128,7 @@ const home = () => {
   return `<a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3>${modesHTML(tel,NET)}
 ${tel ? '<p>Cet appareil montre les bandes-annonces : une télé, un ordinateur ou une tablette, c\'est l\'idéal. Les autres scannent un code et jouent tous en même temps, avec un buzzer.</p>' : `${NET === 0 ? '<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>' : ''}<h3>Joueurs ou équipes</h3>${S.names.map((x, i) => `<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${esc(x)}">${S.names.length > 2 ? B('del', i, '×', '', `aria-label="Retirer le joueur ${i + 1}"`) : ''}</div>`).join('')}
 ${S.names.length < 8 ? B('add', '', 'Ajouter un joueur', 'wide') : ''}`}
-${reglagesHTML(`${S.goal} points, ${S.big ? 'grandes séries' : 'toutes les séries'}${S.src === 'all' ? '' : S.src === 'f' ? ', françaises' : ', étrangères'}${S.dec.every(Boolean) ? '' : ', époques choisies'}`,`<h3>Points à atteindre</h3><div class="row">${[5, 7, 10].map(g => B('goal', g, g, '', press(S.goal === g))).join('')}</div>
+${reglagesHTML(`${S.goal} points, ${S.big ? 'grandes séries' : 'toutes les séries'}${S.src === 'all' ? '' : S.src === 'f' ? ', françaises' : ', étrangères'}${S.dec.every(Boolean) ? '' : ', époques choisies'}`,`<h3>Points à atteindre</h3><div class="row">${[5,7,10,20].map(g => B('goal', g, g, '', press(S.goal === g))).join('')}</div>
 <h3>Séries</h3><div class="row">${[[1, 'Grandes séries'], [0, 'Toutes les séries']].map(([v, t]) => B('big', v, t, '', press(S.big === v))).join('')}</div>
 <div class="row" style="margin-top:8px">${[['all', 'Tout'], ['f', 'Françaises'], ['i', 'Étrangères']].map(([v, t]) => B('src', v, t, '', press(S.src === v))).join('')}</div>
 <h3>Décennies</h3><div class="row">${DEC.map((d, i) => B('dec', i, d[0], '', press(S.dec[i]))).join('')}</div>`)}

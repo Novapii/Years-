@@ -19,6 +19,8 @@ const pool=()=>[...SONGS.values()].filter(x=>(x.o==='p'||S.src==='all'||x.o===S.
 const draw=()=>{const held=new Set(S.pl.flatMap(p=>p.tl));if(S.cur)held.add(S.cur);
   let p=pool().filter(x=>!held.has(x.k)&&!S.seen.includes(x.k));
   if(!p.length){S.seen=[];p=pool().filter(x=>!held.has(x.k))}
+  // longue partie : quand tout a déjà été gagné, on repasse sur l'ensemble
+  if (!p.length) p = pool().filter(x => x.k !== S.cur);
   if(!p.length)return null;
   // une tranche d'âge au hasard d'abord, pour varier
   const ds=[...new Set(p.map(x=>dn(x.y)))],d=ds[Math.random()*ds.length|0];p=p.filter(x=>dn(x.y)===d);
@@ -59,7 +61,7 @@ const home=()=>{const n=pool().length,tel=S.mode==='tel'&&NET;return `<div class
 <a class="other" href="../">Changer de jeu</a><h3 style="margin-top:8px">Comment jouer ?</h3>${modesHTML(tel,NET)}
 ${tel?'<p>Cet appareil montre la photo et les indices : une télé, un ordinateur ou une tablette, c\'est l\'idéal. Les autres scannent un code et répondent tous en même temps, avec un buzzer.</p>':`${NET===0?'<p class="small">Pour jouer avec plusieurs téléphones, le jeu doit être en ligne en « Web Service ».</p>':''}<h3>Joueurs ou équipes</h3>${S.names.map((x,i)=>`<div class="pl"><input id="n${i}" data-n="${i}" maxlength="18" autocomplete="off" aria-label="Nom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(x)}">${S.names.length>2?B('del',i,'×','',`aria-label="Retirer le joueur ${i+1}"`):''}</div>`).join('')}
 ${S.names.length<8?B('add','','Ajouter un joueur','','style="width:100%"'):''}`}
-${reglagesHTML(`${S.goal} points${S.src==='all'?', tout le monde':S.src==='f'?', France et francophones':', international'}${S.dec.every(Boolean)?'':', âges choisis'}${S.photo===2?', avec photo':''}`,`<h3>Points à atteindre</h3><div class="row">${[5,7,10].map(g=>B('goal',g,g,'',press(S.goal===g))).join('')}</div>
+${reglagesHTML(`${S.goal} points${S.src==='all'?', tout le monde':S.src==='f'?', France et francophones':', international'}${S.dec.every(Boolean)?'':', âges choisis'}${S.photo===2?', avec photo':''}`,`<h3>Points à atteindre</h3><div class="row">${[5,7,10,20].map(g=>B('goal',g,g,'',press(S.goal===g))).join('')}</div>
 <h3>Personnalités</h3><div class="row">${[['all','Tout'],['f','France et francophones'],['i','International']].map(([v,t])=>B('src',v,t,'',press(S.src===v))).join('')}</div>
 <h3>Photo</h3><div class="row">${[[2,'Dès le début'],[1,'Avec la réponse'],[0,'Sans photo']].map(([v,t])=>B('photo',v,t,'',press(S.photo===v))).join('')}</div>
 <h3>Tranches d'âge</h3><div class="row">${DEC.map((d,i)=>B('dec',i,d[0],'',press(S.dec[i]))).join('')}</div>`)}
