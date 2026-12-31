@@ -92,3 +92,18 @@ details{background:var(--soft);border-radius:14px;padding:2px 14px;margin-top:10
 
 :root{--u-carte:var(--card);--u-texte:var(--ink);--u-creux:var(--soft);--u-fort:var(--red);--u-fort-t:light-dark(#fff,#1f0f2b);--u-gagne:var(--btn);--u-gagne-t:var(--btnink);--u-r:14px;--u-titre:"Bowlby One",Impact,sans-serif}
 .embed .pad{padding-bottom:16px}.embed #buzz{width:150px}
+
+/* photo de la personnalité */
+.sheet>div:not(.photo){display:grid;gap:12px}
+.photo{position:relative;width:min(100%,210px);aspect-ratio:5/6;margin:auto;border-radius:16px;overflow:hidden;background:#ff8a1f;display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.photo svg{width:78%}.photo span{position:absolute;bottom:0;left:0;right:0;padding:8px;background:#2a1259;color:#fff;font-weight:700;font-size:14px;text-align:center}
+.visage:empty{display:none}.visage img{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:5px solid #fff;display:block;margin:0 auto 12px;background:#ff8a1f}
+.pad .visage img{width:104px;height:104px;border-width:4px;margin-bottom:8px}
+.credit{text-align:center;overflow-wrap:anywhere}.credit:empty{display:none}.credit a{color:inherit}
+@media (min-width:640px){.tel .sheet.avec{grid-template-columns:minmax(180px,30%) minmax(0,1fr);gap:24px;align-items:center}.tel .photo{width:100%;max-width:min(100%,44vh)}}
+/* sur téléphone, la photo se met à côté des indices pour garder le curseur visible */
+body:not(.tel) .sheet.avec{grid-template-columns:42% minmax(0,1fr);padding:12px;align-items:start}
+body:not(.tel) .avec h2{font-size:18px}body:not(.tel) .avec .clues{font-size:16px;padding-left:1.2em}body:not(.tel) .avec .clues li{margin:3px 0}body:not(.tel) .avec .nom{font-size:20px}body:not(.tel) .avec .main{font-size:16px;min-height:48px;padding:8px}
+body:not(.tel) .avec>div:not(.photo){gap:8px}
+.rev .big{white-space:nowrap;font-size:min(76px,18vw)}.pad .rev .big{font-size:min(60px,16vw)}.tel:not(.embed) .rev .big{font-size:76px}@media (max-width:420px){.tel .rev .big{font-size:18vw}}
