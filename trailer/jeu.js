@@ -179,11 +179,15 @@ const create = async () => {
   try { const r = await post('new', {}); if (!r.ok) throw 0; S.room = { ...await r.json(), me: 0 }; } catch (e) { NET = 0; return render(); }
   index(); S.pl = []; S.r = null; S.cur = null; S.n = 0; S.s = 'lobby'; listen(); render(1);
 };
+// sourd : ce qui empêche cet écran d'entendre les téléphones, affiché dans l'attente des joueurs
+let sourd = '', sourdT = 0;
 const listen = () => {
-  es?.close(); es = new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
-  es.onmessage = e => heard(e);
-  // connexion refusée : le navigateur n'insiste pas tout seul
-  es.onerror = () => { if (es?.readyState === 2 && S.room) setTimeout(() => S.room && es?.readyState === 2 && listen(), 4000); };
+  es?.close(); sourd = ''; clearTimeout(sourdT); const l = es = new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
+  sourdT = setTimeout(() => { if (es === l && l.readyState !== 1) { sourd = 'Cet écran n\'arrive pas à joindre le serveur. Vérifie sa connexion internet, puis recharge la page.'; render(); } }, 7000);
+  l.onmessage = m => { sourd = ''; heard(m); };
+  // la partie est ouverte dans un autre onglet : on la reprend dès qu'on revient sur celui-ci
+  l.onstop = () => { if (es !== l || !S.room) return; sourd = 'Cette partie est aussi ouverte dans un autre onglet. Touche l\'écran pour la reprendre ici.'; render(); const ici = () => { removeEventListener('focus', ici); removeEventListener('pointerdown', ici); if (es === l && S.room) listen(); }; addEventListener('focus', ici); addEventListener('pointerdown', ici); };
+  l.onerror = () => { if (es === l && S.room) setTimeout(() => S.room && es === l && listen(), 4000); };
 };
 const close = () => { if (S.room) { post('push', { code: S.room.code, key: S.room.key, all: { phase: 'closed' }, me: {} }).catch(() => {}); es?.close(); es = null; } S.room = S.r = null; clearTimeout(buzzT); clearTimeout(endT); };
 const drop = id => { S.pl = S.pl.filter(p => p.id !== id); if (S.r?.buzz === id) unbuzz(); render(); check(); };
@@ -277,7 +281,7 @@ const lobby = () => {
   const q = qrcode(0, 'M'); q.addData(link()); q.make();
   $('card').innerHTML = `<p style="margin:0">Code de la partie</p><h1 class="code">${S.room.code}</h1>`;
   return `<div class="join"><div class="qr">${q.createSvgTag({ cellSize: 4, margin: 8, scalable: true })}</div><div><h2>Scanne pour jouer</h2><p>Ou ouvre <b>${esc(new URL('manette', location.href).href.replace(/^https?:\/\//, ''))}</b> et tape le code <b>${S.room.code}</b>.</p></div></div>
-${S.pl.length ? crew() : '<p class="msg">En attente du premier joueur...</p>'}<div class="row">${also()}${B('quit2', '', 'Annuler', 'plain small')}</div>
+${S.pl.length ? crew() : '<p class="msg">En attente du premier joueur...</p>'}${sourd ? `<p class="msg" role="alert">${sourd}</p>` : ''}<div class="row">${also()}${B('quit2', '', 'Annuler', 'plain small')}</div>
 <div class="act">${B('telstart', '', 'Lancer la partie', 'main', S.pl.length ? '' : 'disabled')}</div>`;
 };
 const party = () => {

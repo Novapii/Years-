@@ -10,7 +10,7 @@ class Lien {
       const c = this.ctl = new AbortController(), t = setTimeout(() => c.abort(), 35000); let d = null, code = 0;
       try { const r = await fetch(`${this.url}&s=${this.s}&e=${this.e}&v=${this.v}`, { cache: 'no-store', signal: c.signal }); code = r.status; if (r.ok) d = await r.json(); } catch (e) {}
       clearTimeout(t); if (this.readyState === 2) return;
-      if (d?.stop) return this.close(); // la même partie est ouverte ailleurs
+      if (d?.stop) { this.close(); return this.onstop?.(); } // la même partie est ouverte ailleurs
       if (d) {
         this.readyState = 1; this.rate = 0; this.e = d.e ?? this.e; this.v = d.v ?? this.v;
         for (const m of d.l || []) { if (this.readyState === 2) return; try { this.onmessage?.(m); } catch (e) { console.error(e); } }

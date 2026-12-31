@@ -114,10 +114,16 @@ const create=async()=>{
  au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{});awake();
  try{const r=await post('new',{});if(!r.ok)throw 0;S.room={...await r.json(),me:0}}catch(e){NET=0;return render()}
  index();S.pl=[];S.r=null;S.cur=null;S.n=0;S.s='lobby';listen();render(1)};
-const listen=()=>{es?.close();es=new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
- es.onmessage=e=>heard(e);
- // connexion refusée : le navigateur n'insiste pas tout seul
- es.onerror=()=>{if(es?.readyState===2&&S.room)setTimeout(()=>S.room&&es?.readyState===2&&listen(),4000)}};
+// sourd : ce qui empêche cet écran d'entendre les téléphones, affiché dans l'attente des joueurs
+let sourd = '', sourdT = 0;
+const listen = () => {
+  es?.close(); sourd = ''; clearTimeout(sourdT); const l = es = new Lien(`api/host?code=${S.room.code}&key=${encodeURIComponent(S.room.key)}`);
+  sourdT = setTimeout(() => { if (es === l && l.readyState !== 1) { sourd = 'Cet écran n\'arrive pas à joindre le serveur. Vérifie sa connexion internet, puis recharge la page.'; render(); } }, 7000);
+  l.onmessage = m => { sourd = ''; heard(m); };
+  // la partie est ouverte dans un autre onglet : on la reprend dès qu'on revient sur celui-ci
+  l.onstop = () => { if (es !== l || !S.room) return; sourd = 'Cette partie est aussi ouverte dans un autre onglet. Touche l\'écran pour la reprendre ici.'; render(); const ici = () => { removeEventListener('focus', ici); removeEventListener('pointerdown', ici); if (es === l && S.room) listen(); }; addEventListener('focus', ici); addEventListener('pointerdown', ici); };
+  l.onerror = () => { if (es === l && S.room) setTimeout(() => S.room && es === l && listen(), 4000); };
+};
 const close=()=>{if(S.room){post('push',{code:S.room.code,key:S.room.key,all:{phase:'closed'},me:{}}).catch(()=>{});es?.close();es=null}S.room=S.r=null;clearTimeout(buzzT);clearTimeout(endT)};
 const drop=id=>{S.pl=S.pl.filter(p=>p.id!==id);if(S.r?.buzz===id)unbuzz();render();check()};
 const newRound=()=>{clearTimeout(buzzT);clearTimeout(endT);nextSong();S.n++;S.r={go:0,ans:{},buzz:null,out:[],wrong:[],bn:0,hand:0,vague:0,title:null,win:{},exact:{}}};
@@ -188,7 +194,7 @@ const crew=()=>`<ul class="crew">${S.pl.map(p=>{const r=S.r,b=r?.buzz===p.id,a=S
 const also=()=>B('me','',S.room.me?'Ne plus jouer sur cet appareil':'Jouer aussi sur cet appareil','plain small');
 const lobby=()=>{const q=qrcode(0,'M');q.addData(link());q.make();
  return `<div class="top"><b>Years ??</b></div><div class="join"><div class="qr">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><div><h2>Scanne pour jouer</h2><p>Ou ouvre <b>${esc(new URL('manette',location.href).href.replace(/^https?:\/\//,''))}</b> et tape ce code :</p><div class="big code">${S.room.code}</div></div></div>
-${S.pl.length?crew():'<p class="msg">En attente du premier joueur...</p>'}<div class="row">${also()}${B('quit2','','Annuler','plain small')}</div>
+${S.pl.length?crew():'<p class="msg">En attente du premier joueur...</p>'}${sourd ? `<p class="msg" role="alert">${sourd}</p>` : ''}<div class="row">${also()}${B('quit2','','Annuler','plain small')}</div>
 <div class="act">${B('telstart','','Lancer la partie','main',S.pl.length?'':'disabled')}</div>`};
 const party=()=>{const r=S.r,x=SONGS.get(S.cur),last=S.pl.some(p=>pts(p)>=S.goal),tb=r.title&&S.pl.find(p=>p.id===r.title),bz=r.buzz&&S.pl.find(p=>p.id===r.buzz),q=encodeURIComponent(x.a+' '+x.t);
  const foot=`<div class="row">${also()}${S.quit?B('quit2','','Arrêter la partie')+B('quit0','','Continuer','plain'):B('quit','','Quitter','plain small')}<span class="small code2">Code ${S.room.code}</span></div>`;

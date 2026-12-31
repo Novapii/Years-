@@ -1,7 +1,7 @@
 {
   "name": "Flashback",
   "short_name": "Flashback",
-  "description": "Deux jeux de soirée : devine l'année d'une chanson ou d'une bande-annonce.",
+  "description": "Quatre jeux de soirée : chansons, films, séries et personnalités.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

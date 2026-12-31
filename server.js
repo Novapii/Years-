@@ -47,9 +47,12 @@ const api = async (req, res, url, game, act) => {
     if (!r) { if (!/^[A-Z]{4}$/.test(code) || key.length < 16 || key.length > 64 || rooms.size >= MAX_ROOMS) return json(404, {}); r = makeRoom(game, code, key); }
     if (r.closed) return json(404, {});
     if (r.key !== key || r.game !== game) return json(403, {});
+    const presents = () => [{ t: 'hello', on: [...r.players].filter(([, p]) => p.on).map(([id]) => id) }, ...[...r.players].filter(([, p]) => p.on).map(([id, p]) => ({ t: 'join', id, n: p.n })), ...r.queue.map(x => x.m)];
+    // page restée ouverte depuis une ancienne version : elle attend un flux, on lui en donne un court qu'elle redemande sans cesse
+    if (!q.has('s')) { const l = presents(); r.queue = []; r.t = Date.now(); res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform' }); return res.end('retry: 700\n\n' + l.map(m => 'data: ' + JSON.stringify(m) + '\n\n').join('')); }
     const h = r.host, first = q.get('e') !== r.e, ses = cut(q.get('s'), 20); r.t = Date.now();
     if (first) { reply(h, h.s === ses ? {} : { stop: 1 }); h.s = ses; h.res = res; // on dit d'abord qui est là
-      return reply(h, { e: r.e, v: r.i, l: [{ t: 'hello', on: [...r.players].filter(([, p]) => p.on).map(([id]) => id) }, ...r.queue.map(x => x.m)] }); }
+      return reply(h, { e: r.e, v: r.i, l: presents() }); }
     if (h.s !== ses) return json(200, { stop: 1 });
     reply(h, {}); const lu = +q.get('v') || 0; r.queue = r.queue.filter(x => x.i > lu); hold(h, res); return flush(r);
   }
